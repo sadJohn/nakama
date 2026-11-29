@@ -1,0 +1,30 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { parseServerEnv, serverEnvSchema } from "@/lib/env";
+
+describe("server env", () => {
+  it("缺少 DATABASE_URL 时抛出包含变量名的错误", () => {
+    expect(() => parseServerEnv({})).toThrow(/DATABASE_URL/);
+  });
+
+  it("只提供 DATABASE_URL 时使用规范默认值", () => {
+    const env = parseServerEnv({ DATABASE_URL: "postgresql://u:p@h/db" });
+    expect(env.CHAT_MODEL).toBe("gpt-4.1-mini");
+    expect(env.SUMMARY_MODEL).toBe("gpt-4.1-mini");
+    expect(env.EMBEDDING_MODEL).toBe("text-embedding-3-small");
+  });
+
+  it(".env.example 的键与 schema 完全一致", () => {
+    const raw = readFileSync(resolve(process.cwd(), ".env.example"), "utf8");
+    const exampleKeys = raw
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.length > 0 && !line.startsWith("#"))
+      .map((line) => line.split("=")[0]?.trim())
+      .filter((key): key is string => Boolean(key));
+    expect([...Object.keys(serverEnvSchema.shape)].sort()).toEqual(
+      [...exampleKeys].sort(),
+    );
+  });
+});
