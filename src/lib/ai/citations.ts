@@ -1,5 +1,6 @@
-import type { UIMessage } from "ai";
+import type { UIDataTypes, UIMessage } from "ai";
 import type { Citation } from "@/db/schema";
+import type { GenerativeUITools } from "./generative-tools";
 
 /**
  * AI SDK 7 的 UIMessage 没有顶层 citations 字段（citations 仅存在于
@@ -9,7 +10,9 @@ import type { Citation } from "@/db/schema";
  * 消息级携带本项目的 Citation[] 快照，故扩展出 ChatMessage。
  * 本文件无 server-only，客户端可安全引用。
  */
-export type ChatMessage = UIMessage & { citations?: Citation[] };
+export type ChatMessage = UIMessage<unknown, UIDataTypes, GenerativeUITools> & {
+  citations?: Citation[];
+};
 
 /**
  * 一次检索返回的 chunk 片段（引用注册表的输入）。

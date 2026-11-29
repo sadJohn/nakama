@@ -3,30 +3,23 @@ import { tool } from "ai";
 import { z } from "zod";
 import { requireNotebookAccess } from "@/lib/auth-guard";
 import type { CitationRegistry } from "./citations";
+import { generativeTools } from "./generative-tools";
 import { retrieveChunksForNotebook } from "./retrieval";
 
-/**
- * RAG 系统提示词（spec 5.B.4）：要求模型只引用本轮 searchKnowledgeBase 返回的
- * 片段，编号严格取本次结果中的 citationIndex，检索为空时回答"知识库中未找到相关内容"，
- * 禁止编造引用编号。
- */
-export const RAG_SYSTEM_PROMPT: string = `你是基于私有知识库的中文助手，回答必须依据 \`searchKnowledgeBase\` 返回的片段。
-
-引用格式严格使用 \`[1]\`、\`[2]\`，编号只能取本次工具结果中出现过的 \`citationIndex\`；禁止编造未出现的编号。
-
-若工具返回空或无相关片段，明确回答"知识库中未找到相关内容"，不得编造。`;
+// 系统提示词已移出至客户端安全的 prompts.ts，便于单测断言。
+export { RAG_SYSTEM_PROMPT } from "./prompts";
 
 /**
- * 构造绑定到指定 notebook 的 RAG 工具集。
+ * 构造绑定到指定 notebook 的对话工具集：检索工具 + 两个生成式 UI 工具。
  * `notebookId` 由闭包注入（服务端 requireChatAccess 推导得出），工具的 inputSchema
  * 不接收 notebookId，客户端无法篡改——数据隔离硬约束（spec 5.B.2 / 5.D.1）。
  *
  * 返回类型由 `tool({ inputSchema, execute })` 推断：`tool` 是泛型重载函数，
  * `ReturnType<typeof tool>` 会塌缩为 `Tool<never, never, ...>`，无法容纳带 `query`
- * 的实际工具类型，故用 `ReturnType<typeof buildRagTools>` 推导真实类型供 `/api/chat`
+ * 的实际工具类型，故用 `ReturnType<typeof buildChatTools>` 推导真实类型供 `/api/chat`
  * 传给 `streamText({ tools })`。
  */
-export function buildRagTools({
+export function buildChatTools({
   notebookId,
   registry,
 }: {
@@ -56,8 +49,8 @@ export function buildRagTools({
     },
   });
 
-  return { searchKnowledgeBase };
+  return { ...generativeTools, searchKnowledgeBase };
 }
 
-/** `buildRagTools` 的返回类型，供 `/api/chat` 标注 `tools` 参数。 */
-export type RagTools = ReturnType<typeof buildRagTools>;
+/** `buildChatTools` 的返回类型，供 `/api/chat` 标注 `tools` 参数。 */
+export type ChatTools = ReturnType<typeof buildChatTools>;

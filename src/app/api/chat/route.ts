@@ -10,7 +10,7 @@ import { z } from "zod";
 import type { Citation } from "@/db/schema";
 import { type ChatMessage, CitationRegistry } from "@/lib/ai/citations";
 import { getChatModel } from "@/lib/ai/models";
-import { buildRagTools, RAG_SYSTEM_PROMPT } from "@/lib/ai/tools";
+import { buildChatTools, RAG_SYSTEM_PROMPT } from "@/lib/ai/tools";
 import { requireChatAccess } from "@/lib/auth-guard";
 import { persistChatMessages } from "@/lib/chats/persistence";
 import { getServerEnv } from "@/lib/env";
@@ -42,7 +42,7 @@ export async function POST(request: Request): Promise<Response> {
 
   // 2. 每次请求独立的引用注册表闭包，注入工具（工具 inputSchema 不含 notebookId）。
   const registry = new CitationRegistry();
-  const tools = buildRagTools({ notebookId: notebook.id, registry });
+  const tools = buildChatTools({ notebookId: notebook.id, registry });
 
   // 3. 校验客户端消息；失败时回退到原始数组，避免历史消息 schema 漂移阻塞对话。
   const validated = await safeValidateUIMessages<ChatMessage>({
