@@ -1,0 +1,201 @@
+import { generateObject } from "ai";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { getDb } from "@/db";
+import { documentChunks, sources } from "@/db/schema";
+import { inngest } from "@/inngest/client";
+import { chunkText } from "@/lib/ai/chunk";
+import {
+  EMBED_BATCH_SIZE,
+  EMBEDDING_DIMENSIONS,
+  embedTexts,
+} from "@/lib/ai/embedding";
+import {
+  extractFromUrl,
+  extractPdfText,
+  extractTextFromMarkdown,
+} from "@/lib/ai/extract";
+import { getSummaryModel } from "@/lib/ai/models";
+import { downloadPrivateBlob } from "@/lib/blob";
+import { sha256Hex } from "@/lib/hash";
+import { fetchUrl } from "@/lib/security/url-guard";
+
+async function loadSource(sourceId: string) {
+  const [row] = await getDb()
+    .select()
+    .from(sources)
+    .where(eq(sources.id, sourceId))
+    .limit(1);
+
+  if (!row) {
+    throw new Error(`知识源不存在：${sourceId}`);
+  }
+
+  return row;
+}
+
+async function extractContent(row: Awaited<ReturnType<typeof loadSource>>) {
+  if (row.type === "TEXT") {
+    return { text: row.content ?? "", title: null };
+  }
+
+  if (row.type === "URL") {
+    if (!row.rawUrl) {
+      throw new Error("URL 知识源缺少 rawUrl");
+    }
+    const page = await fetchUrl(row.rawUrl);
+    if (page.contentType === "text/plain") {
+      return { text: page.body, title: null };
+    }
+    const extracted = extractFromUrl(page.body, page.url);
+    return { text: extracted.markdown, title: extracted.title };
+  }
+
+  if (!row.storageKey) {
+    throw new Error("文件知识源缺少 storageKey");
+  }
+
+  const buffer = await downloadPrivateBlob(row.storageKey);
+
+  if (row.type === "PDF" || row.mimeType === "application/pdf") {
+    return { text: await extractPdfText(new Uint8Array(buffer)), title: null };
+  }
+
+  return {
+    text: extractTextFromMarkdown(buffer.toString("utf8")),
+    title: null,
+  };
+}
+
+export const ingestSource = inngest.createFunction(
+  {
+    id: "ingest-source",
+    triggers: [{ event: "source/uploaded" }],
+    retries: 2,
+    concurrency: [{ key: "event.data.sourceId", limit: 1 }],
+    onFailure: async ({ event, error }) => {
+      const failure = event.data as unknown as {
+        event?: { data?: { sourceId?: unknown } };
+      };
+      const parsed = z.uuid().safeParse(failure.event?.data?.sourceId);
+      if (!parsed.success) {
+        return;
+      }
+
+      await getDb()
+        .update(sources)
+        .set({
+          status: "FAILED",
+          errorMessage:
+            error instanceof Error ? error.message : "知识源处理失败",
+        })
+        .where(eq(sources.id, parsed.data));
+    },
+  },
+  async ({ event, step }) => {
+    const sourceId = z.uuid().parse(event.data?.sourceId);
+
+    await step.run("mark-processing", async () => {
+      await getDb()
+        .update(sources)
+        .set({ status: "PROCESSING", errorMessage: null })
+        .where(eq(sources.id, sourceId));
+      return { sourceId };
+    });
+
+    await step.run("extract", async () => {
+      const row = await loadSource(sourceId);
+      const extracted = await extractContent(row);
+      const text = extracted.text.trim();
+
+      if (!text) {
+        throw new Error("未提取到可用文本");
+      }
+
+      await getDb()
+        .update(sources)
+        .set({
+          content: text,
+          contentHash: sha256Hex(text),
+          title: extracted.title ?? row.title,
+        })
+        .where(eq(sources.id, sourceId));
+
+      return { sourceId };
+    });
+
+    await step.run("summarize", async () => {
+      const row = await loadSource(sourceId);
+      const content = row.content ?? "";
+
+      const { object } = await generateObject({
+        model: getSummaryModel(),
+        schema: z.object({
+          summary: z.string(),
+          recommendedQuestions: z.array(z.string()).length(3),
+        }),
+        prompt: `请用中文为以下文档写一段不超过 200 字的摘要，并给出 3 个推荐问题。\n\n${content.slice(0, 6000)}`,
+      });
+
+      await getDb()
+        .update(sources)
+        .set({
+          summary: object.summary,
+          recommendedQuestions: object.recommendedQuestions,
+        })
+        .where(eq(sources.id, sourceId));
+
+      return { sourceId };
+    });
+
+    await step.run("chunk-and-embed", async () => {
+      const row = await loadSource(sourceId);
+      const chunks = chunkText(row.content ?? "");
+
+      if (chunks.length === 0) {
+        throw new Error("文档切片为空");
+      }
+
+      await getDb()
+        .delete(documentChunks)
+        .where(eq(documentChunks.sourceId, sourceId));
+
+      let inserted = 0;
+
+      for (let index = 0; index < chunks.length; index += EMBED_BATCH_SIZE) {
+        const group = chunks.slice(index, index + EMBED_BATCH_SIZE);
+        const embeddings = await embedTexts(group);
+
+        const rows = group.map((content, offset) => {
+          const embedding = embeddings[offset];
+          if (!embedding || embedding.length !== EMBEDDING_DIMENSIONS) {
+            throw new Error("Embedding 数量或维度与切片不匹配");
+          }
+          return {
+            sourceId,
+            notebookId: row.notebookId,
+            chunkIndex: index + offset,
+            content,
+            embedding,
+          };
+        });
+
+        await getDb().batch([getDb().insert(documentChunks).values(rows)]);
+        inserted += rows.length;
+      }
+
+      await getDb()
+        .update(sources)
+        .set({
+          status: "READY",
+          errorMessage: null,
+          processedAt: new Date(),
+        })
+        .where(eq(sources.id, sourceId));
+
+      return { sourceId, chunkCount: inserted };
+    });
+
+    return { sourceId };
+  },
+);
