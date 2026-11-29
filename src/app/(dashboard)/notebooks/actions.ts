@@ -1,12 +1,15 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { z } from "zod";
 import { getDb } from "@/db";
 import { notebooks } from "@/db/schema";
 import { requireNotebookAccess, requireUser } from "@/lib/auth-guard";
 import { ownedNotebookWhere } from "@/lib/notebooks/queries";
-import { notebookInputSchema } from "@/lib/notebooks/validation";
+import {
+  notebookIdSchema,
+  notebookInputSchema,
+} from "@/lib/notebooks/validation";
 
 export type NotebookActionState = {
   error?: string;
@@ -19,6 +22,14 @@ function parseForm(formData: FormData) {
     title: formData.get("title"),
     description: formData.get("description") ?? undefined,
   });
+}
+
+function parseNotebookId(formData: FormData): string {
+  const parsed = notebookIdSchema.safeParse(
+    String(formData.get("notebookId") ?? ""),
+  );
+  if (!parsed.success) notFound();
+  return parsed.data;
 }
 
 function fieldErrorsOf(
@@ -62,7 +73,7 @@ export async function updateNotebook(
   _prev: NotebookActionState,
   formData: FormData,
 ): Promise<NotebookActionState> {
-  const notebookId = String(formData.get("notebookId") ?? "");
+  const notebookId = parseNotebookId(formData);
   const notebook = await requireNotebookAccess(notebookId);
 
   const parsed = parseForm(formData);
@@ -88,7 +99,7 @@ export async function deleteNotebook(
   _prev: NotebookActionState,
   formData: FormData,
 ): Promise<NotebookActionState> {
-  const notebookId = String(formData.get("notebookId") ?? "");
+  const notebookId = parseNotebookId(formData);
   const notebook = await requireNotebookAccess(notebookId);
 
   await getDb()

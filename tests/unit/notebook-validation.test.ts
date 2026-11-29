@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { notebookInputSchema } from "@/lib/notebooks/validation";
+import {
+  notebookIdSchema,
+  notebookInputSchema,
+} from "@/lib/notebooks/validation";
 
 describe("notebookInputSchema", () => {
   it("标题去空白后入库", () => {
@@ -23,5 +26,19 @@ describe("notebookInputSchema", () => {
       notebookInputSchema.parse({ title: "ok", description: "   " })
         .description,
     ).toBeUndefined();
+  });
+});
+
+describe("notebookIdSchema", () => {
+  it("合法 uuid 通过", () => {
+    expect(
+      notebookIdSchema.safeParse("550e8400-e29b-41d4-a716-446655440000")
+        .success,
+    ).toBe(true);
+  });
+
+  it("空串与非 uuid 被拒绝", () => {
+    expect(notebookIdSchema.safeParse("").success).toBe(false);
+    expect(notebookIdSchema.safeParse("not-a-uuid").success).toBe(false);
   });
 });
