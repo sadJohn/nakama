@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  createPinnedLookup,
   fetchUrl,
   resolvePublicHost,
   validateUrlPolicy,
@@ -38,6 +39,62 @@ describe("resolvePublicHost", () => {
     await expect(resolvePublicHost("fe80::1")).rejects.toThrow();
     await expect(resolvePublicHost("::7f00:1")).rejects.toThrow();
     await expect(resolvePublicHost("64:ff9b::a9fe:a9fe")).rejects.toThrow();
+  });
+});
+
+describe("createPinnedLookup", () => {
+  it("无论主机名如何都返回已校验的 IPv4", async () => {
+    const lookup = createPinnedLookup(["93.184.216.34"]);
+    const result = await new Promise<{ address: string; family?: number }>(
+      (resolve, reject) => {
+        lookup("attacker.example", {}, (error, address, family) => {
+          if (error) {
+            reject(error);
+            return;
+          }
+          if (typeof address !== "string") {
+            reject(new Error("expected string address"));
+            return;
+          }
+          resolve({ address, family });
+        });
+      },
+    );
+
+    expect(result).toEqual({ address: "93.184.216.34", family: 4 });
+  });
+
+  it("all=true 时返回全部已校验地址", async () => {
+    const lookup = createPinnedLookup(["93.184.216.34", "2606:2800:220:1::1"]);
+    const addresses = await new Promise<unknown>((resolve, reject) => {
+      lookup("attacker.example", { all: true }, (error, address) => {
+        if (error) {
+          reject(error);
+          return;
+        }
+        resolve(address);
+      });
+    });
+
+    expect(addresses).toEqual([
+      { address: "93.184.216.34", family: 4 },
+      { address: "2606:2800:220:1::1", family: 6 },
+    ]);
+  });
+
+  it("没有地址时返回错误", async () => {
+    const lookup = createPinnedLookup([]);
+    await expect(
+      new Promise((resolve, reject) => {
+        lookup("attacker.example", {}, (error) => {
+          if (error) {
+            reject(error);
+            return;
+          }
+          resolve(null);
+        });
+      }),
+    ).rejects.toThrow(/没有可用/);
   });
 });
 
