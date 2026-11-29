@@ -1,3 +1,10 @@
+export function loginPathFor(pathname: string | null | undefined): string {
+  if (!pathname?.startsWith("/") || pathname.startsWith("//")) {
+    return "/login";
+  }
+  return `/login?next=${encodeURIComponent(pathname)}`;
+}
+
 export function resolveAuthRedirect({
   pathname,
   hasSession,
@@ -11,7 +18,7 @@ export function resolveAuthRedirect({
   // 有 session cookie 也不把 /login 跳走：cookie 可能已失效，
   // 乐观跳转会在 /login 与 /notebooks 之间形成无限重定向。
   if (!hasSession && isProtected) {
-    return `/login?next=${encodeURIComponent(pathname)}`;
+    return loginPathFor(pathname);
   }
   return null;
 }
@@ -20,7 +27,7 @@ export function safeRedirectPath(
   value: string | null | undefined,
   fallback = "/notebooks",
 ): string {
-  if (!value || !value.startsWith("/") || value.startsWith("//")) {
+  if (!value?.startsWith("/") || value.startsWith("//")) {
     return fallback;
   }
   if (value.startsWith("/\\")) return fallback;

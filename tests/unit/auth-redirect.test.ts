@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { resolveAuthRedirect, safeRedirectPath } from "@/lib/auth-redirect";
+import {
+  loginPathFor,
+  resolveAuthRedirect,
+  safeRedirectPath,
+} from "@/lib/auth-redirect";
 
 describe("resolveAuthRedirect", () => {
   it.each([
@@ -11,6 +15,17 @@ describe("resolveAuthRedirect", () => {
     ["/login", false, null],
   ] as const)("%s (session=%s) -> %s", (pathname, hasSession, expected) => {
     expect(resolveAuthRedirect({ pathname, hasSession })).toBe(expected);
+  });
+});
+
+describe("loginPathFor", () => {
+  it.each([
+    [null, "/login"],
+    ["/notebooks/abc", "/login?next=%2Fnotebooks%2Fabc"],
+    ["https://evil.com", "/login"],
+    ["//evil.com", "/login"],
+  ] as const)("%s -> %s", (pathname, expected) => {
+    expect(loginPathFor(pathname)).toBe(expected);
   });
 });
 
