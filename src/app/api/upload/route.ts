@@ -7,8 +7,6 @@ import {
   MAX_UPLOAD_BYTES,
 } from "@/lib/sources/validation";
 
-export const runtime = "nodejs";
-
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "上传失败";
 }

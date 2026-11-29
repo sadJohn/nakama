@@ -1,5 +1,9 @@
+import { desc, eq } from "drizzle-orm";
 import { Suspense } from "react";
 import { NotebookSettings } from "@/components/notebooks/notebook-settings";
+import { SourcePanel } from "@/components/sources/source-panel";
+import { getDb } from "@/db";
+import { sources } from "@/db/schema";
 import { requireNotebookAccess } from "@/lib/auth-guard";
 
 type NotebookDetailParams = Promise<{ notebookId: string }>;
@@ -19,6 +23,18 @@ export default function NotebookDetailPage({
 async function NotebookDetail({ params }: { params: NotebookDetailParams }) {
   const { notebookId } = await params;
   const notebook = await requireNotebookAccess(notebookId);
+  const sourceRows = await getDb()
+    .select({
+      id: sources.id,
+      title: sources.title,
+      type: sources.type,
+      status: sources.status,
+      errorMessage: sources.errorMessage,
+    })
+    .from(sources)
+    .where(eq(sources.notebookId, notebook.id))
+    .orderBy(desc(sources.createdAt));
+
   return (
     <div className="space-y-6">
       <div>
@@ -32,9 +48,7 @@ async function NotebookDetail({ params }: { params: NotebookDetailParams }) {
         title={notebook.title}
         description={notebook.description ?? ""}
       />
-      <section className="rounded-lg border border-dashed p-6 text-sm text-muted-foreground">
-        知识源与对话将在 Phase 3 / Phase 4 接入。
-      </section>
+      <SourcePanel notebookId={notebook.id} sources={sourceRows} />
     </div>
   );
 }

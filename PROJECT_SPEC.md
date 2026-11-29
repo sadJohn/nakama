@@ -61,7 +61,7 @@
 - Turbopack 默认启用；如需把 `unpdf` 排除出打包，在 `next.config.ts` 的 `serverExternalPackages: ['unpdf']` 声明。
 - Server Action 请求体默认 1MB，上传不走 Server Action；如需调大，配置 `experimental.serverActions.bodySizeLimit`。
 - `next lint` 已移除，统一用 Biome。
-- `/api/chat` 与 `/api/inngest` 必须 `export const runtime = 'nodejs'`（需要 pg、PDF、Readability，不能用 edge）。
+- 开启 `cacheComponents` 后**禁止**导出 `runtime`（包括 `runtime = 'nodejs'`）：默认就是 Node.js，导出会被构建拒绝。`/api/chat`、`/api/inngest`、`/api/upload` 均不写该导出。
 
 ### 2.4 Vercel AI SDK 7 强制约束（与 v4/v5 写法不同）
 
