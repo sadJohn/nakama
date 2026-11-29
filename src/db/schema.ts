@@ -11,6 +11,7 @@ import {
   vector,
 } from "drizzle-orm/pg-core";
 import { z } from "zod";
+import { user } from "./auth-schema";
 
 export * from "./auth-schema";
 
@@ -41,7 +42,9 @@ export const notebooks = pgTable(
   "notebooks",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    userId: text("user_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     description: text("description"),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -60,8 +63,12 @@ export const chats = pgTable(
   "chats",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    notebookId: uuid("notebook_id").notNull(),
-    userId: text("user_id").notNull(),
+    notebookId: uuid("notebook_id")
+      .notNull()
+      .references(() => notebooks.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
     title: text("title").notNull().default("新对话"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -79,7 +86,9 @@ export const sources = pgTable(
   "sources",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    notebookId: uuid("notebook_id").notNull(),
+    notebookId: uuid("notebook_id")
+      .notNull()
+      .references(() => notebooks.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     type: sourceType("type").notNull(),
     storageKey: text("storage_key"),
@@ -110,8 +119,12 @@ export const documentChunks = pgTable(
   "document_chunks",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    sourceId: uuid("source_id").notNull(),
-    notebookId: uuid("notebook_id").notNull(),
+    sourceId: uuid("source_id")
+      .notNull()
+      .references(() => sources.id, { onDelete: "cascade" }),
+    notebookId: uuid("notebook_id")
+      .notNull()
+      .references(() => notebooks.id, { onDelete: "cascade" }),
     chunkIndex: integer("chunk_index").notNull(),
     content: text("content").notNull(),
     embedding: vector("embedding", { dimensions: 1536 }).notNull(),
@@ -129,7 +142,9 @@ export const messages = pgTable(
   "messages",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    chatId: uuid("chat_id").notNull(),
+    chatId: uuid("chat_id")
+      .notNull()
+      .references(() => chats.id, { onDelete: "cascade" }),
     role: messageRole("role").notNull(),
     parts: jsonb("parts").$type<unknown[]>().notNull(),
     citations: jsonb("citations").$type<Citation[]>(),
