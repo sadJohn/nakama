@@ -229,6 +229,9 @@ importers:
       tw-animate-css:
         specifier: ^1.4.0
         version: 1.4.0
+      undici:
+        specifier: ^8.14.0
+        version: 8.14.0
       unpdf:
         specifier: 2.2.3
         version: 2.2.3
