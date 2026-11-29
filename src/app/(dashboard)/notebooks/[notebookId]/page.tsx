@@ -2,20 +2,22 @@ import { Suspense } from "react";
 import { NotebookSettings } from "@/components/notebooks/notebook-settings";
 import { requireNotebookAccess } from "@/lib/auth-guard";
 
-export default async function NotebookDetailPage({
+type NotebookDetailParams = Promise<{ notebookId: string }>;
+
+export default function NotebookDetailPage({
   params,
 }: {
-  params: Promise<{ notebookId: string }>;
+  params: NotebookDetailParams;
 }) {
-  const { notebookId } = await params;
   return (
     <Suspense fallback={<div className="h-60" />}>
-      <NotebookDetail notebookId={notebookId} />
+      <NotebookDetail params={params} />
     </Suspense>
   );
 }
 
-async function NotebookDetail({ notebookId }: { notebookId: string }) {
+async function NotebookDetail({ params }: { params: NotebookDetailParams }) {
+  const { notebookId } = await params;
   const notebook = await requireNotebookAccess(notebookId);
   return (
     <div className="space-y-6">
