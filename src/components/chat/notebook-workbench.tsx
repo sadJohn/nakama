@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ChatClient } from "@/components/chat/chat-client";
 import { ChatList } from "@/components/chat/chat-list";
 import { CitationPreviewPanel } from "@/components/chat/citation-preview-panel";
@@ -33,10 +33,22 @@ export function NotebookWorkbench({
   sources,
 }: NotebookWorkbenchProps) {
   const [activeCitation, setActiveCitation] = useState<ActiveCitation>(null);
+  // 流式对话期间消息只存在于 ChatClient 的 useChat 中；这里持有其实时副本，
+  // 右栏引用面板才能随工具输出立即更新，而不是等页面刷新从数据库加载。
+  const [liveMessages, setLiveMessages] = useState<ChatMessage[]>(messages);
+  const [trackedChatId, setTrackedChatId] = useState(activeChatId);
+
+  // 只在切换对话时用 SSR 快照重置；路由刷新（如知识源轮询）不重置，避免打断进行中的流。
+  useEffect(() => {
+    if (trackedChatId === activeChatId) return;
+    setTrackedChatId(activeChatId);
+    setLiveMessages(messages);
+    setActiveCitation(null);
+  }, [activeChatId, messages, trackedChatId]);
 
   const activeMessage = activeCitation
-    ? messages.find((m) => m.id === activeCitation.messageId)
-    : [...messages].reverse().find((m) => m.role === "assistant");
+    ? liveMessages.find((m) => m.id === activeCitation.messageId)
+    : [...liveMessages].reverse().find((m) => m.role === "assistant");
   const activeCitations = activeMessage
     ? getCitationsForMessage(activeMessage)
     : [];
@@ -54,9 +66,12 @@ export function NotebookWorkbench({
           notebookId={notebookId}
         />
         <ChatClient
+          // 切换对话时重建 useChat，避免沿用上一条对话的流式状态
+          key={activeChatId ?? "none"}
           chatId={activeChatId}
           initialMessages={messages}
           hasReadySource={hasReadySource}
+          onMessagesChange={setLiveMessages}
           onCitationClick={(messageId, index) =>
             setActiveCitation({ messageId, index })
           }

@@ -2,7 +2,7 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { type FormEvent, useMemo, useState } from "react";
+import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { ChatMessage } from "@/components/chat/chat-message";
 import { describeChatError } from "@/lib/ai/chat-error";
 import type { ChatMessage as ChatMessageType } from "@/lib/ai/citations";
@@ -12,6 +12,7 @@ type ChatClientProps = {
   initialMessages: ChatMessageType[];
   hasReadySource: boolean;
   onCitationClick: (messageId: string, index: number) => void;
+  onMessagesChange: (messages: ChatMessageType[]) => void;
 };
 
 const BUSY_STATUSES = new Set(["streaming", "submitted"]);
@@ -21,6 +22,7 @@ export function ChatClient({
   initialMessages,
   hasReadySource,
   onCitationClick,
+  onMessagesChange,
 }: ChatClientProps) {
   const [input, setInput] = useState("");
   const [errorText, setErrorText] = useState<string | null>(null);
@@ -41,6 +43,11 @@ export function ChatClient({
       messages: initialMessages,
       onError: (error) => setErrorText(describeChatError(error)),
     });
+
+  // 流式消息只存在于 useChat 内部状态；把它同步给工作台，右栏引用面板才能实时更新。
+  useEffect(() => {
+    onMessagesChange(messages);
+  }, [messages, onMessagesChange]);
 
   if (chatId == null) {
     return (
