@@ -13,7 +13,7 @@ export default function DashboardLayout({
       <Suspense fallback={<div className="h-14 border-b" />}>
         <DashboardNav />
       </Suspense>
-      <main className="mx-auto w-full max-w-5xl p-6">{children}</main>
+      <main className="mx-auto w-full max-w-[1600px] p-6">{children}</main>
     </div>
   );
 }
