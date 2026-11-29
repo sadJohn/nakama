@@ -50,5 +50,6 @@ describe("extractFromUrl", () => {
     expect(result.markdown).toContain("第一段");
     expect(result.markdown).toContain("第二段");
     expect(result.markdown).toContain("要点 A");
+    expect(result.markdown.split("引用段落")).toHaveLength(2);
   });
 });

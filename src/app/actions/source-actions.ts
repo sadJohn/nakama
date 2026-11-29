@@ -1,13 +1,14 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/db";
-import { sources } from "@/db/schema";
+import { notebooks, sources } from "@/db/schema";
 import { inngest } from "@/inngest/client";
-import { requireNotebookAccess } from "@/lib/auth-guard";
+import { requireNotebookAccess, requireUser } from "@/lib/auth-guard";
 import { sha256Hex } from "@/lib/hash";
+import { isUploadPathForNotebook } from "@/lib/sources/upload-path";
 import {
   type CreateSourceInput,
   createSourceInputSchema,
@@ -39,13 +40,19 @@ export async function createSource(
   const data = parsed.data;
   const notebook = await requireNotebookAccess(data.notebookId);
 
-  const contentHash = sha256Hex(
+  if (
+    (data.type === "PDF" || data.type === "MD") &&
+    (!data.storageKey || !isUploadPathForNotebook(data.storageKey, notebook.id))
+  ) {
+    return { error: "storageKey 与当前笔记本不匹配" };
+  }
+
+  const contentHash =
     data.type === "PDF" || data.type === "MD"
-      ? (data.storageKey ?? "")
+      ? (data.contentHash ?? "")
       : data.type === "TEXT"
-        ? (data.content ?? "")
-        : (data.rawUrl ?? ""),
-  );
+        ? sha256Hex((data.content ?? "").trim())
+        : sha256Hex(data.rawUrl ?? "");
 
   let created: { id: string } | undefined;
   try {
@@ -118,14 +125,24 @@ export async function retrySource(
     return { error: "知识源 ID 无效" };
   }
 
+  const user = await requireUser();
   const [source] = await getDb()
-    .select({ id: sources.id, notebookId: sources.notebookId })
+    .select({
+      id: sources.id,
+      notebookId: sources.notebookId,
+      status: sources.status,
+    })
     .from(sources)
-    .where(eq(sources.id, parsed.data))
+    .innerJoin(notebooks, eq(sources.notebookId, notebooks.id))
+    .where(and(eq(sources.id, parsed.data), eq(notebooks.userId, user.id)))
     .limit(1);
 
   if (!source) {
     return { error: "知识源不存在" };
+  }
+
+  if (source.status !== "FAILED") {
+    return { error: "只有失败的知识源可以重试" };
   }
 
   const notebook = await requireNotebookAccess(source.notebookId);

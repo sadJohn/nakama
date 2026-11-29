@@ -18,6 +18,10 @@ export const createSourceInputSchema = z
     storageKey: z.string().min(1).max(500).optional(),
     mimeType: z.enum(ALLOWED_UPLOAD_MIME_TYPES).optional(),
     fileSize: z.number().int().positive().max(MAX_UPLOAD_BYTES).optional(),
+    contentHash: z
+      .string()
+      .regex(/^[a-f0-9]{64}$/, "contentHash 必须是 sha256 十六进制")
+      .optional(),
   })
   .superRefine((value, ctx) => {
     if (value.storageKey && /[:\\\s]/.test(value.storageKey)) {
@@ -41,6 +45,13 @@ export const createSourceInputSchema = z
           code: "custom",
           message: "文件类知识源必须提供 mimeType",
           path: ["mimeType"],
+        });
+      }
+      if (!value.contentHash) {
+        ctx.addIssue({
+          code: "custom",
+          message: "文件类知识源必须提供内容哈希",
+          path: ["contentHash"],
         });
       }
     }

@@ -46,6 +46,14 @@ function safeFileName(name: string): string {
   return `${stem || "upload"}${extension}`;
 }
 
+async function sha256HexOfFile(file: File): Promise<string> {
+  const buffer = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest("SHA-256", buffer);
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("");
+}
+
 export function SourceUploader({ notebookId }: { notebookId: string }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -82,6 +90,7 @@ export function SourceUploader({ notebookId }: { notebookId: string }) {
         storageKey: blob.pathname,
         mimeType: resolved.mimeType,
         fileSize: file.size,
+        contentHash: await sha256HexOfFile(file),
       });
 
       if (result.error) {

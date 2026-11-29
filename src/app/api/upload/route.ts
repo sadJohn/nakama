@@ -12,7 +12,12 @@ function errorMessage(error: unknown): string {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
-  const body = (await request.json()) as HandleUploadBody;
+  let body: HandleUploadBody;
+  try {
+    body = (await request.json()) as HandleUploadBody;
+  } catch {
+    return NextResponse.json({ error: "请求体无效" }, { status: 400 });
+  }
 
   try {
     const jsonResponse = await handleUpload({

@@ -1,5 +1,5 @@
 import { generateObject } from "ai";
-import { eq } from "drizzle-orm";
+import { and, eq, gte, lt } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { documentChunks, sources } from "@/db/schema";
@@ -19,6 +19,15 @@ import { getSummaryModel } from "@/lib/ai/models";
 import { downloadPrivateBlob } from "@/lib/blob";
 import { sha256Hex } from "@/lib/hash";
 import { fetchUrl } from "@/lib/security/url-guard";
+
+function isUniqueViolation(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === "23505"
+  );
+}
 
 async function loadSource(sourceId: string) {
   const [row] = await getDb()
@@ -112,14 +121,21 @@ export const ingestSource = inngest.createFunction(
         throw new Error("未提取到可用文本");
       }
 
-      await getDb()
-        .update(sources)
-        .set({
-          content: text,
-          contentHash: sha256Hex(text),
-          title: extracted.title ?? row.title,
-        })
-        .where(eq(sources.id, sourceId));
+      try {
+        await getDb()
+          .update(sources)
+          .set({
+            content: text,
+            contentHash: sha256Hex(text),
+            title: extracted.title ?? row.title,
+          })
+          .where(eq(sources.id, sourceId));
+      } catch (error) {
+        if (isUniqueViolation(error)) {
+          throw new Error("该笔记本已存在相同内容的知识源");
+        }
+        throw error;
+      }
 
       return { sourceId };
     });
@@ -148,7 +164,7 @@ export const ingestSource = inngest.createFunction(
       return { sourceId };
     });
 
-    await step.run("chunk-and-embed", async () => {
+    const prepared = await step.run("prepare-chunks", async () => {
       const row = await loadSource(sourceId);
       const chunks = chunkText(row.content ?? "");
 
@@ -160,10 +176,34 @@ export const ingestSource = inngest.createFunction(
         .delete(documentChunks)
         .where(eq(documentChunks.sourceId, sourceId));
 
-      let inserted = 0;
+      return {
+        sourceId,
+        batchCount: Math.ceil(chunks.length / EMBED_BATCH_SIZE),
+      };
+    });
 
-      for (let index = 0; index < chunks.length; index += EMBED_BATCH_SIZE) {
-        const group = chunks.slice(index, index + EMBED_BATCH_SIZE);
+    for (let batch = 0; batch < prepared.batchCount; batch += 1) {
+      await step.run(`embed-batch-${batch}`, async () => {
+        const row = await loadSource(sourceId);
+        const chunks = chunkText(row.content ?? "");
+        const start = batch * EMBED_BATCH_SIZE;
+        const end = start + EMBED_BATCH_SIZE;
+        const group = chunks.slice(start, end);
+
+        if (group.length === 0) {
+          return { sourceId, batch, count: 0 };
+        }
+
+        await getDb()
+          .delete(documentChunks)
+          .where(
+            and(
+              eq(documentChunks.sourceId, sourceId),
+              gte(documentChunks.chunkIndex, start),
+              lt(documentChunks.chunkIndex, end),
+            ),
+          );
+
         const embeddings = await embedTexts(group);
 
         const rows = group.map((content, offset) => {
@@ -174,16 +214,18 @@ export const ingestSource = inngest.createFunction(
           return {
             sourceId,
             notebookId: row.notebookId,
-            chunkIndex: index + offset,
+            chunkIndex: start + offset,
             content,
             embedding,
           };
         });
 
         await getDb().batch([getDb().insert(documentChunks).values(rows)]);
-        inserted += rows.length;
-      }
+        return { sourceId, batch, count: rows.length };
+      });
+    }
 
+    await step.run("mark-ready", async () => {
       await getDb()
         .update(sources)
         .set({
@@ -193,7 +235,7 @@ export const ingestSource = inngest.createFunction(
         })
         .where(eq(sources.id, sourceId));
 
-      return { sourceId, chunkCount: inserted };
+      return { sourceId };
     });
 
     return { sourceId };

@@ -47,13 +47,18 @@ export function SourceList({ sources }: { sources: SourceListItem[] }) {
   async function handleRetry(sourceId: string): Promise<void> {
     setRetrying(sourceId);
     setError(null);
-    const result = await retrySource(sourceId);
-    if (result.error) {
-      setError(result.error);
-    } else {
-      router.refresh();
+    try {
+      const result = await retrySource(sourceId);
+      if (result.error) {
+        setError(result.error);
+      } else {
+        router.refresh();
+      }
+    } catch {
+      setError("无法重试该知识源");
+    } finally {
+      setRetrying(null);
     }
-    setRetrying(null);
   }
 
   if (sources.length === 0) {

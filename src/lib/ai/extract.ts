@@ -56,12 +56,16 @@ function htmlToMarkdown(html: string, dom: JSDOM): string {
   return parts.join("\n\n");
 }
 
+const BLOCK_SELECTOR = "h1,h2,h3,h4,h5,h6,p,li,blockquote,pre";
+
 function containingBlocks(root: Element): Element[] {
-  const candidates = Array.from(
-    root.querySelectorAll("h1,h2,h3,h4,h5,h6,p,li,blockquote,pre"),
+  const candidates = Array.from(root.querySelectorAll(BLOCK_SELECTOR));
+  const topLevel = candidates.filter(
+    (element) => !element.parentElement?.closest(BLOCK_SELECTOR),
   );
-  if (candidates.length > 0) {
-    return candidates;
+
+  if (topLevel.length > 0) {
+    return topLevel;
   }
   return Array.from(root.querySelectorAll("div")).filter((element) =>
     element.textContent?.trim(),

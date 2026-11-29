@@ -6,6 +6,7 @@ import {
 } from "@/lib/sources/validation";
 
 const notebookId = "11111111-1111-4111-8111-111111111111";
+const fileHash = "a".repeat(64);
 
 describe("createSourceInputSchema", () => {
   it("接受合法的 PDF 入参", () => {
@@ -15,8 +16,19 @@ describe("createSourceInputSchema", () => {
       storageKey: "notebooks/n/file.pdf",
       mimeType: "application/pdf",
       fileSize: 1024,
+      contentHash: fileHash,
     });
     expect(parsed.success).toBe(true);
+  });
+
+  it("拒绝缺少 contentHash 的 PDF", () => {
+    const parsed = createSourceInputSchema.safeParse({
+      notebookId,
+      type: "PDF",
+      storageKey: "notebooks/n/file.pdf",
+      mimeType: "application/pdf",
+    });
+    expect(parsed.success).toBe(false);
   });
 
   it("拒绝缺少 storageKey 的 PDF", () => {

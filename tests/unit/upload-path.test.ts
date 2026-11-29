@@ -12,6 +12,9 @@ describe("isUploadPathForNotebook", () => {
       isUploadPathForNotebook(`notebooks/${notebookId}/../x.pdf`, notebookId),
     ).toBe(false);
     expect(
+      isUploadPathForNotebook(`notebooks/${notebookId}/..`, notebookId),
+    ).toBe(false);
+    expect(
       isUploadPathForNotebook(`notebooks/${notebookId}/sub/a.pdf`, notebookId),
     ).toBe(false);
     expect(isUploadPathForNotebook("notebooks/other/a.pdf", notebookId)).toBe(

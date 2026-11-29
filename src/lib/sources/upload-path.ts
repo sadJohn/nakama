@@ -6,5 +6,10 @@ export function isUploadPathForNotebook(
     return false;
   }
   const escaped = notebookId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`^notebooks/${escaped}/[^/]+$`).test(pathname);
+  const match = new RegExp(`^notebooks/${escaped}/([^/]+)$`).exec(pathname);
+  if (!match) {
+    return false;
+  }
+  const name = match[1];
+  return name !== "." && name !== "..";
 }
