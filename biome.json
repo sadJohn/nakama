@@ -17,7 +17,8 @@
       "!docs/superpowers",
       "!public",
       "!PROJECT_SPEC.md",
-      "!src/db/migrations/meta"
+      "!src/db/migrations/meta",
+      "!src/db/auth-schema.ts"
     ]
   },
   "formatter": {
@@ -33,7 +34,7 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "recommended": true
+      "preset": "recommended"
     },
     "domains": {
       "next": "recommended",

@@ -8,8 +8,17 @@ describe("server env", () => {
     expect(() => parseServerEnv({})).toThrow(/DATABASE_URL/);
   });
 
-  it("只提供 DATABASE_URL 时使用规范默认值", () => {
-    const env = parseServerEnv({ DATABASE_URL: "postgresql://u:p@h/db" });
+  it("缺少 BETTER_AUTH_SECRET 时抛出包含变量名的错误", () => {
+    expect(() =>
+      parseServerEnv({ DATABASE_URL: "postgresql://u:p@h/db" }),
+    ).toThrow(/BETTER_AUTH_SECRET/);
+  });
+
+  it("只提供必备变量时使用规范默认值", () => {
+    const env = parseServerEnv({
+      DATABASE_URL: "postgresql://u:p@h/db",
+      BETTER_AUTH_SECRET: "test-secret",
+    });
     expect(env.CHAT_MODEL).toBe("gpt-4.1-mini");
     expect(env.SUMMARY_MODEL).toBe("gpt-4.1-mini");
     expect(env.EMBEDDING_MODEL).toBe("text-embedding-3-small");
