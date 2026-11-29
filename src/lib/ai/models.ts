@@ -13,6 +13,10 @@ export function getSummaryModel() {
   return provider()(getServerEnv().SUMMARY_MODEL);
 }
 
+export function getChatModel() {
+  return provider()(getServerEnv().CHAT_MODEL);
+}
+
 export function getEmbeddingModel() {
   return provider().textEmbeddingModel(getServerEnv().EMBEDDING_MODEL);
 }
