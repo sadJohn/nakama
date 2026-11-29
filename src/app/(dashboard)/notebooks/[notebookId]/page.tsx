@@ -71,6 +71,8 @@ async function NotebookDetail({
     ? await loadChatMessages(activeChatId)
     : [];
 
+  const hasReadySource = sourceRows.some((s) => s.status === "READY");
+
   return (
     <div className="space-y-6">
       <div>
@@ -89,6 +91,7 @@ async function NotebookDetail({
         chats={chats.map((c) => ({ id: c.id, title: c.title }))}
         activeChatId={activeChatId}
         messages={initialMessages}
+        hasReadySource={hasReadySource}
         sources={sourceRows}
       />
     </div>

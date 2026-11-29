@@ -4,11 +4,13 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { type FormEvent, useMemo, useState } from "react";
 import { ChatMessage } from "@/components/chat/chat-message";
+import { describeChatError } from "@/lib/ai/chat-error";
 import type { ChatMessage as ChatMessageType } from "@/lib/ai/citations";
 
 type ChatClientProps = {
   chatId: string | null;
   initialMessages: ChatMessageType[];
+  hasReadySource: boolean;
   onCitationClick: (messageId: string, index: number) => void;
 };
 
@@ -17,9 +19,11 @@ const BUSY_STATUSES = new Set(["streaming", "submitted"]);
 export function ChatClient({
   chatId,
   initialMessages,
+  hasReadySource,
   onCitationClick,
 }: ChatClientProps) {
   const [input, setInput] = useState("");
+  const [errorText, setErrorText] = useState<string | null>(null);
 
   const transport = useMemo(
     () =>
@@ -30,11 +34,13 @@ export function ChatClient({
     [chatId],
   );
 
-  const { messages, sendMessage, status, stop } = useChat<ChatMessageType>({
-    id: chatId ?? undefined,
-    transport,
-    messages: initialMessages,
-  });
+  const { messages, sendMessage, status, stop, regenerate } =
+    useChat<ChatMessageType>({
+      id: chatId ?? undefined,
+      transport,
+      messages: initialMessages,
+      onError: (error) => setErrorText(describeChatError(error)),
+    });
 
   if (chatId == null) {
     return (
@@ -49,6 +55,7 @@ export function ChatClient({
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!input.trim() || status !== "ready") return;
+    setErrorText(null);
     const text = input;
     setInput("");
     await sendMessage({ text });
@@ -57,14 +64,40 @@ export function ChatClient({
   return (
     <section className="flex flex-1 flex-col rounded-lg border p-4">
       <div className="flex-1 space-y-6 overflow-y-auto pr-1">
-        {messages.map((message) => (
-          <ChatMessage
-            key={message.id}
-            message={message}
-            onCitationClick={onCitationClick}
-          />
-        ))}
+        {messages.length === 0 ? (
+          <div className="space-y-1 text-sm text-muted-foreground">
+            <p>输入问题开始提问，回答会标注 [n] 引用。</p>
+            {hasReadySource ? null : (
+              <p>当前还没有处理完成的知识源，检索结果可能为空。</p>
+            )}
+          </div>
+        ) : (
+          messages.map((message) => (
+            <ChatMessage
+              key={message.id}
+              message={message}
+              onCitationClick={onCitationClick}
+            />
+          ))
+        )}
       </div>
+
+      {errorText ? (
+        <div className="mt-4 flex items-center justify-between gap-2 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+          <span>{errorText}</span>
+          <button
+            type="button"
+            onClick={() => {
+              setErrorText(null);
+              void regenerate();
+            }}
+            disabled={status !== "ready"}
+            className="rounded-md border border-destructive/40 px-2 py-1 transition hover:bg-destructive/10 disabled:opacity-50"
+          >
+            重试
+          </button>
+        </div>
+      ) : null}
 
       <form className="mt-4 space-y-2 border-t pt-4" onSubmit={handleSubmit}>
         <textarea

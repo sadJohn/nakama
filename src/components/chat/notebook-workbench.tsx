@@ -16,6 +16,7 @@ type NotebookWorkbenchProps = {
   chats: { id: string; title: string }[];
   activeChatId: string | null;
   messages: ChatMessage[];
+  hasReadySource: boolean;
   sources: SourceListItem[];
 };
 
@@ -28,6 +29,7 @@ export function NotebookWorkbench({
   chats,
   activeChatId,
   messages,
+  hasReadySource,
   sources,
 }: NotebookWorkbenchProps) {
   const [activeCitation, setActiveCitation] = useState<ActiveCitation>(null);
@@ -54,6 +56,7 @@ export function NotebookWorkbench({
         <ChatClient
           chatId={activeChatId}
           initialMessages={messages}
+          hasReadySource={hasReadySource}
           onCitationClick={(messageId, index) =>
             setActiveCitation({ messageId, index })
           }
