@@ -19,8 +19,7 @@
 | | `zod` | 4.6.7 |
 | AI | `ai` | 7.0.184 |
 | | `@ai-sdk/react` | 4.0.189 |
-| | `@ai-sdk/openai` | 4.0.125 |
-| | `@ai-sdk/google`（仅对话，可选） | 4.0.128 |
+| | `@ai-sdk/google`（对话 / 摘要 / Embedding） | 4.0.128 |
 | 数据库 | `drizzle-orm` | 0.45.4 |
 | | `drizzle-kit` | 0.31.11 |
 | | `@neondatabase/serverless` | 1.2.2 |
@@ -37,14 +36,16 @@
 
 > **TypeScript 7 备注**：若 `tsc --noEmit` 与 Next 类型插件或 shadcn 生成代码出现不兼容，允许回退到 `typescript@5.9.x`，其余包不得降级。
 >
+> **免费学习基线（2026-11-29 决策）**：不接入 OpenAI，对话、摘要与 Embedding 统一使用 `@ai-sdk/google`。Embedding 用 `gemini-embedding-2` 并显式传 `dimensions: 1536`，数据库列维度保持 1536；免费额度有速率限制，批量大小需保守。
+>
 > **仓库现状升级项（Phase 1 执行）**：`react` 19.3.0 → 19.3.1、`@biomejs/biome` 2.4.2 → 2.6.9（同步更新 `biome.json` 的 `$schema`）、`tailwindcss` / `@tailwindcss/turbopack` 4.3.3 → 4.3.5、`typescript` ^5 → 7.0.2。
 
 ### 2.2 已定死的技术决策（不再讨论可选方案）
 
 1. **文件存储走对象存储**：`@vercel/blob` 客户端直传，Inngest 事件只传 `sourceId`，**禁止**把文件二进制或正文塞进事件 payload。
 2. **PDF 解析用 `unpdf`**：不使用 `pdf-parse`（后者依赖测试文件、Serverless 兼容性差）。
-3. **Embedding 固定 OpenAI `text-embedding-3-small`（1536 维）**，数据库列维度写死 1536；`@ai-sdk/google` 只允许用于对话模型，**不得**用于 embedding。
-4. **模型 ID 不硬编码**：统一从环境变量读取（`CHAT_MODEL` / `SUMMARY_MODEL` / `EMBEDDING_MODEL`），代码里只放默认值常量。
+3. **Embedding 固定 Gemini `gemini-embedding-2`（1536 维）**：调用 `embedMany` 时显式传 `dimensions: 1536`，数据库列维度写死 1536；不引入 OpenAI。该条为免费学习环境对原 OpenAI 基线的替代。
+4. **模型 ID 不硬编码**：统一从环境变量读取（`CHAT_MODEL` / `SUMMARY_MODEL` / `EMBEDDING_MODEL`），代码里只放默认值常量（见 6 节）。
 5. **数据库驱动用 `drizzle-orm/neon-http`**（Neon HTTP，Serverless 友好）；该驱动**不支持 `db.transaction()` 回调**，所有多行写入必须用 `db.batch([...])`，流水线按"先删后批插"保证幂等。迁移另走 `DATABASE_URL_UNPOOLED` 直连。
 6. **迁移用 `drizzle-kit generate` + `migrate`**，生产环境禁止 `push`。
 7. **`proxy.ts` 只做乐观重定向**，真正的身份校验在 Data Access Layer 与每个 Route Handler / Server Action 内完成，禁止把 proxy 当鉴权层。
@@ -284,7 +285,7 @@ export type Citation = z.infer<typeof citationSchema>;
 2. **SSRF 防护**（`lib/security/url-guard.ts`）：仅允许 `http/https`；`dns.lookup` 解析后拒绝 loopback、私有网段、链路本地、CGNAT、组播地址；手动跟随重定向（≤ 3 次，每次重新校验）；15s 超时；响应体上限 10MB；`content-type` 白名单。
 3. **上传约束**：MIME 白名单（`application/pdf`、`text/markdown`、`text/plain`），单文件 ≤ 25MB，按用户配额限流。
 4. **限流**：`/api/chat` 20 次/分钟/用户，`/api/upload` 与创建 source 10 次/分钟/用户，Upstash 滑动窗口；无 Redis 配置时使用内存桶（仅本地）。
-5. **密钥边界**：`OPENAI_API_KEY`、`INNGEST_*`、`BLOB_READ_WRITE_TOKEN`、`UPSTASH_*` 只在服务端读取；客户端只暴露 `NEXT_PUBLIC_APP_URL`。
+5. **密钥边界**：`GEMINI_API_KEY`、`INNGEST_*`、`BLOB_READ_WRITE_TOKEN`、`UPSTASH_*` 只在服务端读取；客户端只暴露 `NEXT_PUBLIC_APP_URL`。
 6. **环境变量校验**：`lib/env.ts` 用 Zod 在启动时校验，缺失立即失败。
 
 ---
@@ -303,11 +304,11 @@ BETTER_AUTH_URL=http://localhost:3000
 GITHUB_CLIENT_ID=
 GITHUB_CLIENT_SECRET=
 
-# AI（模型 ID 与密钥分离）
-OPENAI_API_KEY=
-CHAT_MODEL=gpt-4.1-mini
-SUMMARY_MODEL=gpt-4.1-mini
-EMBEDDING_MODEL=text-embedding-3-small
+# AI（模型 ID 与密钥分离，免费学习基线用 Gemini）
+GEMINI_API_KEY=
+CHAT_MODEL=gemini-3.8-flash
+SUMMARY_MODEL=gemini-3.8-flash
+EMBEDDING_MODEL=gemini-embedding-2
 
 # Blob
 BLOB_READ_WRITE_TOKEN=
