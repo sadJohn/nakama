@@ -4,6 +4,7 @@ import type { JSX } from "react";
 import { Streamdown } from "streamdown";
 import { CitationBadge } from "@/components/chat/citation-badge";
 import { getCitationsForMessage } from "@/components/chat/citation-utils";
+import { GenerativeUIPart } from "@/components/chat/generative/generative-part";
 import {
   buildCitationLookup,
   type ChatMessage as ChatMessageType,
@@ -36,8 +37,8 @@ type ChatMessageProps = {
 
 /**
  * 渲染单条消息：文本 part 用 Streamdown 渲染，并把命中的 [n] 角标替换为
- * 可点击的 CitationBadge（保持与正文同行）。其他 part 类型 Phase 4 渲染 null，
- * 留 switch 分发点供 Phase 5 接 Generative UI。
+ * 可点击的 CitationBadge（保持与正文同行）。其他 part 交给 GenerativeUIPart，
+ * 非生成式卡片（如 reasoning / 检索工具）由其实例内部渲染 null。
  */
 export function ChatMessage({ message, onCitationClick }: ChatMessageProps) {
   const citations = getCitationsForMessage(message);
@@ -63,15 +64,16 @@ export function ChatMessage({ message, onCitationClick }: ChatMessageProps) {
       </p>
       <div className="space-y-3 text-sm leading-relaxed">
         {message.parts.map((part, i) => {
-          const p = part as Record<string, unknown>;
-          switch (p.type) {
+          switch (part.type) {
             case "text": {
-              const text = typeof p.text === "string" ? p.text : "";
-              const processed = text.replace(/\[(\d+)\]/g, (match, digits) => {
-                const n = Number(digits);
-                if (!lookup.has(n)) return match;
-                return `<sd-citation index="${n}">${n}</sd-citation>`;
-              });
+              const processed = part.text.replace(
+                /\[(\d+)\]/g,
+                (match, digits) => {
+                  const n = Number(digits);
+                  if (!lookup.has(n)) return match;
+                  return `<sd-citation index="${n}">${n}</sd-citation>`;
+                },
+              );
               return (
                 <Streamdown
                   // biome-ignore lint/suspicious/noArrayIndexKey: parts 在单条消息内顺序稳定，流式只原地更新文本不重排
@@ -83,10 +85,14 @@ export function ChatMessage({ message, onCitationClick }: ChatMessageProps) {
                 </Streamdown>
               );
             }
-            // Phase 5 接 Generative UI：在此分发 tool-searchKnowledgeBase /
-            // dynamic-tool / reasoning 等 part 为卡片 UI。Phase 4 暂渲染 null。
             default:
-              return null;
+              return (
+                <GenerativeUIPart
+                  // biome-ignore lint/suspicious/noArrayIndexKey: parts 在单条消息内顺序稳定，流式只原地更新文本不重排
+                  key={i}
+                  part={part}
+                />
+              );
           }
         })}
       </div>
