@@ -1,4 +1,15 @@
+import type { UIMessage } from "ai";
 import type { Citation } from "@/db/schema";
+
+/**
+ * AI SDK 7 的 UIMessage 没有顶层 citations 字段（citations 仅存在于
+ * TextUIPart，且是 provider 的 LanguageModelV4Citation，与本项目 Citation 不兼容）。
+ * searchKnowledgeBase 工具的返回值由 SDK 自动流式推送到客户端并持久化进
+ * message.parts（tool part 的 output），但服务端落库与前端渲染引用时需要在
+ * 消息级携带本项目的 Citation[] 快照，故扩展出 ChatMessage。
+ * 本文件无 server-only，客户端可安全引用。
+ */
+export type ChatMessage = UIMessage & { citations?: Citation[] };
 
 /**
  * 一次检索返回的 chunk 片段（引用注册表的输入）。

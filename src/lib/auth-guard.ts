@@ -3,12 +3,14 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getDb } from "@/db";
-import { notebooks } from "@/db/schema";
+import { chats, notebooks } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { loginPathFor } from "@/lib/auth-redirect";
+import { ownedChatWhere } from "@/lib/chats/queries";
 import { ownedNotebookWhere } from "@/lib/notebooks/queries";
 
 export type Notebook = typeof notebooks.$inferSelect;
+export type Chat = typeof chats.$inferSelect;
 export type SessionUser = { id: string; name: string; email: string };
 
 export async function getSessionUser(): Promise<SessionUser | null> {
@@ -47,4 +49,24 @@ export async function requireNotebookAccess(
   const notebook = await findOwnedNotebook(user.id, notebookId);
   if (!notebook) notFound();
   return notebook;
+}
+
+/**
+ * 校验当前用户对 chat 的所有权，并返回 chat 与其所属 notebook。
+ * 双重校验：先按 id + user_id 过滤 chats 表，再校验 notebook 归属，
+ * 防止越权访问他人 chat 或拿到他人 notebook 的检索结果。
+ */
+export async function requireChatAccess(
+  chatId: string,
+): Promise<{ chat: Chat; notebook: Notebook }> {
+  const user = await requireUser();
+  const [chat] = await getDb()
+    .select()
+    .from(chats)
+    .where(ownedChatWhere(chatId, user.id))
+    .limit(1);
+  if (!chat) notFound();
+  const notebook = await findOwnedNotebook(user.id, chat.notebookId);
+  if (!notebook) notFound();
+  return { chat, notebook };
 }
