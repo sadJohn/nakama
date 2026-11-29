@@ -20,6 +20,9 @@ import { downloadPrivateBlob } from "@/lib/blob";
 import { sha256Hex } from "@/lib/hash";
 import { fetchUrl } from "@/lib/security/url-guard";
 
+/** 单次 AI 调用上限：模型过载时快速失败，交给 Inngest 重试，避免任务无限挂起。 */
+const AI_CALL_TIMEOUT_MS = 120_000;
+
 function isUniqueViolation(error: unknown): boolean {
   return (
     typeof error === "object" &&
@@ -107,7 +110,11 @@ export const ingestSource = inngest.createFunction(
     await step.run("mark-processing", async () => {
       await getDb()
         .update(sources)
-        .set({ status: "PROCESSING", errorMessage: null })
+        .set({
+          status: "PROCESSING",
+          errorMessage: null,
+          processedAt: new Date(),
+        })
         .where(eq(sources.id, sourceId));
       return { sourceId };
     });
@@ -144,14 +151,30 @@ export const ingestSource = inngest.createFunction(
       const row = await loadSource(sourceId);
       const content = row.content ?? "";
 
-      const { object } = await generateObject({
-        model: getSummaryModel(),
-        schema: z.object({
-          summary: z.string(),
-          recommendedQuestions: z.array(z.string()).length(3),
-        }),
-        prompt: `请用中文为以下文档写一段不超过 200 字的摘要，并给出 3 个推荐问题。\n\n${content.slice(0, 6000)}`,
-      });
+      let object: { summary: string; recommendedQuestions: string[] };
+      try {
+        const result = await generateObject({
+          model: getSummaryModel(),
+          schema: z.object({
+            summary: z.string(),
+            recommendedQuestions: z.array(z.string()).length(3),
+          }),
+          prompt: `请用中文为以下文档写一段不超过 200 字的摘要，并给出 3 个推荐问题。\n\n${content.slice(0, 6000)}`,
+          maxRetries: 0,
+          abortSignal: AbortSignal.timeout(AI_CALL_TIMEOUT_MS),
+        });
+        object = result.object;
+      } catch (error) {
+        if (
+          error instanceof Error &&
+          (error.name === "TimeoutError" || error.name === "AbortError")
+        ) {
+          throw new Error(
+            "AI 模型响应超时（模型可能过载或不可用），请稍后重试",
+          );
+        }
+        throw error;
+      }
 
       await getDb()
         .update(sources)

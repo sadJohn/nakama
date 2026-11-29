@@ -149,7 +149,7 @@ export async function retrySource(
 
   await getDb()
     .update(sources)
-    .set({ status: "PENDING", errorMessage: null, processedAt: null })
+    .set({ status: "PENDING", errorMessage: null, processedAt: new Date() })
     .where(eq(sources.id, source.id));
 
   try {

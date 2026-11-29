@@ -10,6 +10,7 @@ import {
   listChatsForNotebook,
   loadChatMessages,
 } from "@/lib/chats/persistence";
+import { reapStaleSources } from "@/lib/sources/stale";
 
 type NotebookDetailParams = Promise<{ notebookId: string }>;
 type NotebookDetailSearchParams = Promise<{
@@ -39,6 +40,9 @@ async function NotebookDetail({
 }) {
   const { notebookId } = await params;
   const notebook = await requireNotebookAccess(notebookId);
+
+  // 先把卡住的进行中记录回收为 FAILED，避免前端无限轮询。
+  await reapStaleSources(notebook.id);
 
   const [sourceRows, chats] = await Promise.all([
     getDb()

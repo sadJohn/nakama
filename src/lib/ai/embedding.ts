@@ -4,6 +4,7 @@ import { getEmbeddingModel } from "@/lib/ai/models";
 
 export const EMBEDDING_DIMENSIONS = 1536;
 export const EMBED_BATCH_SIZE = 10;
+const EMBED_TIMEOUT_MS = 60_000;
 
 export function assertEmbeddingDimensions(embeddings: number[][]): void {
   for (const embedding of embeddings) {
@@ -29,6 +30,8 @@ export async function embedTexts(texts: string[]): Promise<number[][]> {
       model,
       values: group,
       dimensions: EMBEDDING_DIMENSIONS,
+      maxRetries: 0,
+      abortSignal: AbortSignal.timeout(EMBED_TIMEOUT_MS),
     });
     assertEmbeddingDimensions(result.embeddings);
     embeddings.push(...result.embeddings);
