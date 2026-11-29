@@ -1,5 +1,3 @@
-const AUTH_PAGES = new Set(["/login", "/register"]);
-
 export function resolveAuthRedirect({
   pathname,
   hasSession,
@@ -10,11 +8,10 @@ export function resolveAuthRedirect({
   const isProtected =
     pathname === "/notebooks" || pathname.startsWith("/notebooks/");
 
+  // 有 session cookie 也不把 /login 跳走：cookie 可能已失效，
+  // 乐观跳转会在 /login 与 /notebooks 之间形成无限重定向。
   if (!hasSession && isProtected) {
     return `/login?next=${encodeURIComponent(pathname)}`;
-  }
-  if (hasSession && AUTH_PAGES.has(pathname)) {
-    return "/notebooks";
   }
   return null;
 }

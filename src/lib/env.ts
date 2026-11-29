@@ -4,7 +4,7 @@ import { z } from "zod";
 export const serverEnvSchema = z.object({
   DATABASE_URL: z.string().min(1),
   DATABASE_URL_UNPOOLED: z.string().optional(),
-  BETTER_AUTH_SECRET: z.string().optional(),
+  BETTER_AUTH_SECRET: z.string().min(1),
   BETTER_AUTH_URL: z.string().optional(),
   GITHUB_CLIENT_ID: z.string().optional(),
   GITHUB_CLIENT_SECRET: z.string().optional(),

@@ -5,8 +5,8 @@ describe("resolveAuthRedirect", () => {
   it.each([
     ["/notebooks", false, "/login?next=%2Fnotebooks"],
     ["/notebooks/abc", false, "/login?next=%2Fnotebooks%2Fabc"],
-    ["/login", true, "/notebooks"],
-    ["/register", true, "/notebooks"],
+    ["/login", true, null],
+    ["/register", true, null],
     ["/notebooks", true, null],
     ["/login", false, null],
   ] as const)("%s (session=%s) -> %s", (pathname, hasSession, expected) => {

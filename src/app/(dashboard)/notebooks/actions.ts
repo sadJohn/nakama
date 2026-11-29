@@ -1,11 +1,11 @@
 "use server";
-import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { z } from "zod";
 import { getDb } from "@/db";
 import { notebooks } from "@/db/schema";
 import { requireNotebookAccess, requireUser } from "@/lib/auth-guard";
+import { ownedNotebookWhere } from "@/lib/notebooks/queries";
 import { notebookInputSchema } from "@/lib/notebooks/validation";
 
 export type NotebookActionState = {
@@ -63,7 +63,7 @@ export async function updateNotebook(
   formData: FormData,
 ): Promise<NotebookActionState> {
   const notebookId = String(formData.get("notebookId") ?? "");
-  await requireNotebookAccess(notebookId);
+  const notebook = await requireNotebookAccess(notebookId);
 
   const parsed = parseForm(formData);
   if (!parsed.success) {
@@ -77,7 +77,7 @@ export async function updateNotebook(
       description: parsed.data.description ?? null,
       updatedAt: new Date(),
     })
-    .where(eq(notebooks.id, notebookId));
+    .where(ownedNotebookWhere(notebookId, notebook.userId));
 
   revalidatePath("/notebooks");
   revalidatePath(`/notebooks/${notebookId}`);
@@ -89,9 +89,11 @@ export async function deleteNotebook(
   formData: FormData,
 ): Promise<NotebookActionState> {
   const notebookId = String(formData.get("notebookId") ?? "");
-  await requireNotebookAccess(notebookId);
+  const notebook = await requireNotebookAccess(notebookId);
 
-  await getDb().delete(notebooks).where(eq(notebooks.id, notebookId));
+  await getDb()
+    .delete(notebooks)
+    .where(ownedNotebookWhere(notebookId, notebook.userId));
 
   revalidatePath("/notebooks");
   redirect("/notebooks");
