@@ -1,6 +1,11 @@
 import { type HandleUploadBody, handleUpload } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
 import { findOwnedNotebook, getSessionUser } from "@/lib/auth-guard";
+import {
+  enforceRateLimit,
+  RateLimitExceededError,
+  rateLimitHeaders,
+} from "@/lib/rate-limit";
 import { isUploadPathForNotebook } from "@/lib/sources/upload-path";
 import {
   ALLOWED_UPLOAD_MIME_TYPES,
@@ -28,6 +33,9 @@ export async function POST(request: Request): Promise<NextResponse> {
         if (!user) {
           throw new Error("未登录");
         }
+
+        const rate = await enforceRateLimit("upload", user.id);
+        if (!rate.success) throw new RateLimitExceededError(rate);
 
         const payload = JSON.parse(clientPayload ?? "{}") as {
           notebookId?: unknown;
@@ -57,6 +65,12 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     return NextResponse.json(jsonResponse);
   } catch (error) {
+    if (error instanceof RateLimitExceededError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: 429, headers: rateLimitHeaders(error.result) },
+      );
+    }
     return NextResponse.json({ error: errorMessage(error) }, { status: 400 });
   }
 }

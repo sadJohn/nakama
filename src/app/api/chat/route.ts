@@ -14,6 +14,7 @@ import { buildRagTools, RAG_SYSTEM_PROMPT } from "@/lib/ai/tools";
 import { requireChatAccess } from "@/lib/auth-guard";
 import { persistChatMessages } from "@/lib/chats/persistence";
 import { getServerEnv } from "@/lib/env";
+import { enforceRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 
 const bodySchema = z.object({
   chatId: z.string().uuid(),
@@ -30,6 +31,14 @@ export async function POST(request: Request): Promise<Response> {
   // 1. 服务端推导 notebookId：不信任客户端传入的 notebookId（数据隔离硬约束）。
   //    未找到/非本人会抛 notFound()，由 Next 转为 404，在任何模型调用前完成校验。
   const { chat, notebook } = await requireChatAccess(parsed.data.chatId);
+
+  const rate = await enforceRateLimit("chat", chat.userId);
+  if (!rate.success) {
+    return NextResponse.json(
+      { error: "请求过于频繁，请稍后再试" },
+      { status: 429, headers: rateLimitHeaders(rate) },
+    );
+  }
 
   // 2. 每次请求独立的引用注册表闭包，注入工具（工具 inputSchema 不含 notebookId）。
   const registry = new CitationRegistry();

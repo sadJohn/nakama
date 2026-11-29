@@ -8,6 +8,7 @@ import { notebooks, sources } from "@/db/schema";
 import { inngest } from "@/inngest/client";
 import { requireNotebookAccess, requireUser } from "@/lib/auth-guard";
 import { sha256Hex } from "@/lib/hash";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { isUploadPathForNotebook } from "@/lib/sources/upload-path";
 import {
   type CreateSourceInput,
@@ -39,6 +40,9 @@ export async function createSource(
 
   const data = parsed.data;
   const notebook = await requireNotebookAccess(data.notebookId);
+
+  const rate = await enforceRateLimit("sourceCreate", notebook.userId);
+  if (!rate.success) return { error: "请求过于频繁，请稍后再试" };
 
   if (
     (data.type === "PDF" || data.type === "MD") &&
