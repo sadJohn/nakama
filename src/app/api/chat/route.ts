@@ -1,0 +1,79 @@
+import "server-only";
+import {
+  convertToModelMessages,
+  isStepCount,
+  safeValidateUIMessages,
+  streamText,
+} from "ai";
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import type { Citation } from "@/db/schema";
+import { type ChatMessage, CitationRegistry } from "@/lib/ai/citations";
+import { getChatModel } from "@/lib/ai/models";
+import { buildRagTools, RAG_SYSTEM_PROMPT } from "@/lib/ai/tools";
+import { requireChatAccess } from "@/lib/auth-guard";
+import { persistChatMessages } from "@/lib/chats/persistence";
+import { getServerEnv } from "@/lib/env";
+
+const bodySchema = z.object({
+  chatId: z.string().uuid(),
+  messages: z.array(z.unknown()),
+});
+
+export async function POST(request: Request): Promise<Response> {
+  const body = await request.json().catch(() => null);
+  const parsed = bodySchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "请求体无效" }, { status: 400 });
+  }
+
+  // 1. 服务端推导 notebookId：不信任客户端传入的 notebookId（数据隔离硬约束）。
+  //    未找到/非本人会抛 notFound()，由 Next 转为 404，在任何模型调用前完成校验。
+  const { chat, notebook } = await requireChatAccess(parsed.data.chatId);
+
+  // 2. 每次请求独立的引用注册表闭包，注入工具（工具 inputSchema 不含 notebookId）。
+  const registry = new CitationRegistry();
+  const tools = buildRagTools({ notebookId: notebook.id, registry });
+
+  // 3. 校验客户端消息；失败时回退到原始数组，避免历史消息 schema 漂移阻塞对话。
+  const validated = await safeValidateUIMessages<ChatMessage>({
+    messages: parsed.data.messages,
+    tools,
+  });
+  const uiMessages: ChatMessage[] = validated.success
+    ? validated.data
+    : (parsed.data.messages as ChatMessage[]);
+
+  // 4. 转模型消息。
+  const modelMessages = await convertToModelMessages(uiMessages, { tools });
+
+  // 5. 流式生成。
+  const result = streamText({
+    model: getChatModel(),
+    system: RAG_SYSTEM_PROMPT,
+    messages: modelMessages,
+    tools,
+    stopWhen: isStepCount(6),
+  });
+
+  // 6. 返回 UI 消息流；onEnd 持久化（citations 只写最后一条 assistant）。
+  //    onEnd 内不再调 requireChatAccess：流结束后请求上下文可能已关闭。
+  return result.toUIMessageStreamResponse({
+    originalMessages: uiMessages,
+    onEnd: async ({ messages: updated }) => {
+      const citationsByMessageId = new Map<string, Citation[]>();
+      const lastAssistant = [...updated]
+        .reverse()
+        .find((m) => m.role === "assistant");
+      if (lastAssistant) {
+        citationsByMessageId.set(lastAssistant.id, registry.toArray());
+      }
+      await persistChatMessages(
+        chat.id,
+        updated,
+        citationsByMessageId,
+        getServerEnv().CHAT_MODEL,
+      );
+    },
+  });
+}
