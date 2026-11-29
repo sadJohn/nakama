@@ -489,30 +489,17 @@
     "public.message_role": {
       "name": "message_role",
       "schema": "public",
-      "values": [
-        "user",
-        "assistant"
-      ]
+      "values": ["user", "assistant"]
     },
     "public.source_status": {
       "name": "source_status",
       "schema": "public",
-      "values": [
-        "PENDING",
-        "PROCESSING",
-        "READY",
-        "FAILED"
-      ]
+      "values": ["PENDING", "PROCESSING", "READY", "FAILED"]
     },
     "public.source_type": {
       "name": "source_type",
       "schema": "public",
-      "values": [
-        "PDF",
-        "MD",
-        "URL",
-        "TEXT"
-      ]
+      "values": ["PDF", "MD", "URL", "TEXT"]
     }
   },
   "schemas": {},

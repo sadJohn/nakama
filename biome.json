@@ -16,7 +16,8 @@
       "!.agents",
       "!docs/superpowers",
       "!public",
-      "!PROJECT_SPEC.md"
+      "!PROJECT_SPEC.md",
+      "!src/db/migrations/meta"
     ]
   },
   "formatter": {
