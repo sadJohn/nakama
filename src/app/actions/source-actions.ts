@@ -1,0 +1,156 @@
+"use server";
+
+import { eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { z } from "zod";
+import { getDb } from "@/db";
+import { sources } from "@/db/schema";
+import { inngest } from "@/inngest/client";
+import { requireNotebookAccess } from "@/lib/auth-guard";
+import { sha256Hex } from "@/lib/hash";
+import {
+  type CreateSourceInput,
+  createSourceInputSchema,
+  defaultSourceTitle,
+  type SourceActionState,
+} from "@/lib/sources/validation";
+
+function isUniqueViolation(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === "23505"
+  );
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+export async function createSource(
+  input: CreateSourceInput,
+): Promise<SourceActionState> {
+  const parsed = createSourceInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return { error: "输入无效" };
+  }
+
+  const data = parsed.data;
+  const notebook = await requireNotebookAccess(data.notebookId);
+
+  const contentHash = sha256Hex(
+    data.type === "PDF" || data.type === "MD"
+      ? (data.storageKey ?? "")
+      : data.type === "TEXT"
+        ? (data.content ?? "")
+        : (data.rawUrl ?? ""),
+  );
+
+  let created: { id: string } | undefined;
+  try {
+    [created] = await getDb()
+      .insert(sources)
+      .values({
+        notebookId: notebook.id,
+        title: data.title ?? defaultSourceTitle(data),
+        type: data.type,
+        storageKey: data.storageKey ?? null,
+        rawUrl: data.rawUrl ?? null,
+        mimeType: data.mimeType ?? null,
+        fileSize: data.fileSize ?? null,
+        contentHash,
+        content: data.type === "TEXT" ? (data.content ?? null) : null,
+      })
+      .returning({ id: sources.id });
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      return { error: "该笔记本已存在相同内容的知识源" };
+    }
+    throw error;
+  }
+
+  if (!created) {
+    return { error: "创建知识源失败" };
+  }
+
+  try {
+    await inngest.send({
+      name: "source/uploaded",
+      data: { sourceId: created.id },
+    });
+  } catch (error) {
+    await getDb()
+      .update(sources)
+      .set({
+        status: "FAILED",
+        errorMessage: `任务投递失败：${messageOf(error)}`,
+      })
+      .where(eq(sources.id, created.id));
+    return { error: "后台任务投递失败，请稍后重试" };
+  }
+
+  revalidatePath(`/notebooks/${notebook.id}`);
+  return { sourceId: created.id };
+}
+
+export async function createTextSource(
+  notebookId: string,
+  content: string,
+  title?: string,
+): Promise<SourceActionState> {
+  return createSource({ notebookId, type: "TEXT", content, title });
+}
+
+export async function createUrlSource(
+  notebookId: string,
+  rawUrl: string,
+  title?: string,
+): Promise<SourceActionState> {
+  return createSource({ notebookId, type: "URL", rawUrl, title });
+}
+
+export async function retrySource(
+  sourceId: string,
+): Promise<SourceActionState> {
+  const parsed = z.uuid().safeParse(sourceId);
+  if (!parsed.success) {
+    return { error: "知识源 ID 无效" };
+  }
+
+  const [source] = await getDb()
+    .select({ id: sources.id, notebookId: sources.notebookId })
+    .from(sources)
+    .where(eq(sources.id, parsed.data))
+    .limit(1);
+
+  if (!source) {
+    return { error: "知识源不存在" };
+  }
+
+  const notebook = await requireNotebookAccess(source.notebookId);
+
+  await getDb()
+    .update(sources)
+    .set({ status: "PENDING", errorMessage: null, processedAt: null })
+    .where(eq(sources.id, source.id));
+
+  try {
+    await inngest.send({
+      name: "source/uploaded",
+      data: { sourceId: source.id },
+    });
+  } catch (error) {
+    await getDb()
+      .update(sources)
+      .set({
+        status: "FAILED",
+        errorMessage: `任务投递失败：${messageOf(error)}`,
+      })
+      .where(eq(sources.id, source.id));
+    return { error: "后台任务投递失败，请稍后重试" };
+  }
+
+  revalidatePath(`/notebooks/${notebook.id}`);
+  return { sourceId: source.id };
+}
