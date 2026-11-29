@@ -20,6 +20,32 @@ describe("validateUrlPolicy", () => {
     const url = validateUrlPolicy("https://example.com/article?a=1");
     expect(url.href).toBe("https://example.com/article?a=1");
   });
+
+  it("拒绝回环、内网、链路本地与 CGNAT 字面量", () => {
+    for (const url of [
+      "http://127.0.0.1/",
+      "http://169.254.169.254/latest/meta-data",
+      "http://10.0.0.5/",
+      "http://192.168.1.1/",
+      "http://172.16.0.1/",
+      "http://100.64.0.1/",
+      "http://224.0.0.1/",
+      "http://[::1]/",
+      "http://[fc00::1]/",
+      "http://[fe80::1]/",
+    ]) {
+      expect(() => validateUrlPolicy(url)).toThrow();
+    }
+  });
+
+  it("放行公网 IPv4 与公网 IPv6 字面量", () => {
+    expect(validateUrlPolicy("https://1.1.1.1/a").href).toBe(
+      "https://1.1.1.1/a",
+    );
+    expect(validateUrlPolicy("https://[2606:2800:220:1::1]/").protocol).toBe(
+      "https:",
+    );
+  });
 });
 
 describe("resolvePublicHost", () => {
@@ -39,6 +65,14 @@ describe("resolvePublicHost", () => {
     await expect(resolvePublicHost("fe80::1")).rejects.toThrow();
     await expect(resolvePublicHost("::7f00:1")).rejects.toThrow();
     await expect(resolvePublicHost("64:ff9b::a9fe:a9fe")).rejects.toThrow();
+  });
+
+  it("拒绝 0.0.0.0、保留网段与组播", async () => {
+    await expect(resolvePublicHost("0.0.0.0")).rejects.toThrow();
+    await expect(resolvePublicHost("198.18.0.1")).rejects.toThrow();
+    await expect(resolvePublicHost("192.0.0.1")).rejects.toThrow();
+    await expect(resolvePublicHost("2002::1")).rejects.toThrow();
+    await expect(resolvePublicHost("ff02::1")).rejects.toThrow();
   });
 });
 
