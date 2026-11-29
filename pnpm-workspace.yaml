@@ -4,6 +4,7 @@ allowBuilds:
   unrs-resolver: false
   better-sqlite3: false
   "@prisma/client": false
+  protobufjs: false
 minimumReleaseAgeExclude:
   - "@better-auth/core@1.7.29"
   - "@better-auth/drizzle-adapter@1.7.29"

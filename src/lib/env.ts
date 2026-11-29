@@ -8,10 +8,10 @@ export const serverEnvSchema = z.object({
   BETTER_AUTH_URL: z.string().optional(),
   GITHUB_CLIENT_ID: z.string().optional(),
   GITHUB_CLIENT_SECRET: z.string().optional(),
-  OPENAI_API_KEY: z.string().optional(),
-  CHAT_MODEL: z.string().default("gpt-4.1-mini"),
-  SUMMARY_MODEL: z.string().default("gpt-4.1-mini"),
-  EMBEDDING_MODEL: z.string().default("text-embedding-3-small"),
+  GEMINI_API_KEY: z.string().optional(),
+  CHAT_MODEL: z.string().default("gemini-3.8-flash"),
+  SUMMARY_MODEL: z.string().default("gemini-3.8-flash"),
+  EMBEDDING_MODEL: z.string().default("gemini-embedding-2"),
   BLOB_READ_WRITE_TOKEN: z.string().optional(),
   INNGEST_EVENT_KEY: z.string().optional(),
   INNGEST_SIGNING_KEY: z.string().optional(),
@@ -33,4 +33,15 @@ let cached: ServerEnv | undefined;
 export function getServerEnv(): ServerEnv {
   cached ??= parseServerEnv(process.env);
   return cached;
+}
+
+export function requireEnvValue<K extends keyof ServerEnv>(
+  env: ServerEnv,
+  key: K,
+): string {
+  const value = env[key];
+  if (typeof value !== "string" || value.trim() === "") {
+    throw new Error(`缺少必需环境变量：${key}`);
+  }
+  return value;
 }
