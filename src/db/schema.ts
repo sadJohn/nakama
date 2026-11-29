@@ -12,6 +12,8 @@ import {
 } from "drizzle-orm/pg-core";
 import { z } from "zod";
 
+export * from "./auth-schema";
+
 // Phase 1 故意不声明 user 表外键与表间外键（BetterAuth 表在 Phase 2 才生成），届时补约束。
 
 const citationSchema = z.object({
