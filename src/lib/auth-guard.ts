@@ -2,6 +2,7 @@ import "server-only";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
+import { cache } from "react";
 import { getDb } from "@/db";
 import { chats, notebooks } from "@/db/schema";
 import { auth } from "@/lib/auth";
@@ -13,13 +14,15 @@ export type Notebook = typeof notebooks.$inferSelect;
 export type Chat = typeof chats.$inferSelect;
 export type SessionUser = { id: string; name: string; email: string };
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+// 用 cache() 让同一次请求内的多处调用（导航栏、页面、action）复用同一结果，
+// 避免重复查询 session。
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   // 显式等到请求期，避免预渲染阶段发起 session 查询后被 Next 的
   // fetch 守卫拒绝（HANGING_PROMISE_REJECTION）。
   await connection();
   const session = await auth.api.getSession({ headers: await headers() });
   return session?.user ?? null;
-}
+});
 
 export async function requireUser(): Promise<SessionUser> {
   const user = await getSessionUser();
