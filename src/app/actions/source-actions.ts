@@ -1,14 +1,17 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getDb } from "@/db";
 import { notebooks, sources } from "@/db/schema";
 import { inngest } from "@/inngest/client";
 import { requireNotebookAccess, requireUser } from "@/lib/auth-guard";
+import { isUniqueViolation } from "@/lib/db/errors";
 import { sha256Hex } from "@/lib/hash";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { reapStaleSources } from "@/lib/sources/stale";
+import type { SourceListItem } from "@/lib/sources/types";
 import { isUploadPathForNotebook } from "@/lib/sources/upload-path";
 import {
   type CreateSourceInput,
@@ -16,15 +19,6 @@ import {
   defaultSourceTitle,
   type SourceActionState,
 } from "@/lib/sources/validation";
-
-function isUniqueViolation(error: unknown): boolean {
-  return (
-    typeof error === "object" &&
-    error !== null &&
-    "code" in error &&
-    (error as { code?: unknown }).code === "23505"
-  );
-}
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -174,4 +168,34 @@ export async function retrySource(
 
   revalidatePath(`/notebooks/${notebook.id}`);
   return { sourceId: source.id };
+}
+
+/**
+ * 查询指定笔记本下的知识源列表。
+ *
+ * 供客户端的 React Query 轮询调用：只查 sources 单表，不牵涉聊天 / 消息等其它数据，
+ * 因此相比 `router.refresh()` 重跑整个页面更轻量。
+ *
+ * 查询前先回收「卡住」的进行中记录，避免前端因永远处于 PENDING/PROCESSING 而无限轮询。
+ *
+ * @param notebookId 笔记本 ID
+ * @returns 该笔记本的知识源列表（按创建时间倒序）
+ */
+export async function listSources(
+  notebookId: string,
+): Promise<SourceListItem[]> {
+  const notebook = await requireNotebookAccess(notebookId);
+  await reapStaleSources(notebook.id);
+
+  return getDb()
+    .select({
+      id: sources.id,
+      title: sources.title,
+      type: sources.type,
+      status: sources.status,
+      errorMessage: sources.errorMessage,
+    })
+    .from(sources)
+    .where(eq(sources.notebookId, notebook.id))
+    .orderBy(desc(sources.createdAt));
 }

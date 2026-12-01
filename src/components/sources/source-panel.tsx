@@ -1,25 +1,17 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { type FormEvent, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { type SubmitEvent, useState } from "react";
 import {
   createTextSource,
   createUrlSource,
 } from "@/app/actions/source-actions";
-import {
-  SourceList,
-  type SourceListItem,
-} from "@/components/sources/source-list";
+import { SourceList } from "@/components/sources/source-list";
 import { SourceUploader } from "@/components/sources/source-uploader";
+import { sourceKeys } from "@/lib/query/keys";
 
-export function SourcePanel({
-  notebookId,
-  sources,
-}: {
-  notebookId: string;
-  sources: SourceListItem[];
-}) {
-  const router = useRouter();
+export function SourcePanel({ notebookId }: { notebookId: string }) {
+  const queryClient = useQueryClient();
 
   const [text, setText] = useState("");
   const [textBusy, setTextBusy] = useState(false);
@@ -29,7 +21,7 @@ export function SourcePanel({
   const [urlBusy, setUrlBusy] = useState(false);
   const [urlError, setUrlError] = useState<string | null>(null);
 
-  async function submitText(event: FormEvent<HTMLFormElement>) {
+  async function submitText(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!text.trim()) {
       setTextError("请输入文本内容");
@@ -43,11 +35,13 @@ export function SourcePanel({
       setTextError(result.error);
     } else {
       setText("");
-      router.refresh();
+      await queryClient.invalidateQueries({
+        queryKey: sourceKeys.list(notebookId),
+      });
     }
   }
 
-  async function submitUrl(event: FormEvent<HTMLFormElement>) {
+  async function submitUrl(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setUrlBusy(true);
     setUrlError(null);
@@ -57,7 +51,9 @@ export function SourcePanel({
       setUrlError(result.error);
     } else {
       setUrl("");
-      router.refresh();
+      await queryClient.invalidateQueries({
+        queryKey: sourceKeys.list(notebookId),
+      });
     }
   }
 
@@ -113,7 +109,7 @@ export function SourcePanel({
         ) : null}
       </form>
 
-      <SourceList sources={sources} />
+      <SourceList notebookId={notebookId} />
     </section>
   );
 }

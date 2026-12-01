@@ -1,3 +1,5 @@
+import type { SourceStatus } from "@/lib/sources/types";
+
 const STATUS_LABELS = {
   PENDING: "排队中",
   PROCESSING: "处理中",
@@ -11,8 +13,6 @@ const STATUS_STYLES = {
   READY: "bg-emerald-100 text-emerald-700",
   FAILED: "bg-red-100 text-red-700",
 } as const;
-
-export type SourceStatus = keyof typeof STATUS_LABELS;
 
 export function SourceStatusBadge({ status }: { status: SourceStatus }) {
   return (

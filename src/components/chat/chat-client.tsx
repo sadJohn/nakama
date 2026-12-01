@@ -6,11 +6,12 @@ import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { ChatMessage } from "@/components/chat/chat-message";
 import { describeChatError } from "@/lib/ai/chat-error";
 import type { ChatMessage as ChatMessageType } from "@/lib/ai/citations";
+import { useSources } from "@/lib/sources/use-sources";
 
 type ChatClientProps = {
+  notebookId: string;
   chatId: string | null;
   initialMessages: ChatMessageType[];
-  hasReadySource: boolean;
   onCitationClick: (messageId: string, index: number) => void;
   onMessagesChange: (messages: ChatMessageType[]) => void;
 };
@@ -18,14 +19,20 @@ type ChatClientProps = {
 const BUSY_STATUSES = new Set(["streaming", "submitted"]);
 
 export function ChatClient({
+  notebookId,
   chatId,
   initialMessages,
-  hasReadySource,
   onCitationClick,
   onMessagesChange,
 }: ChatClientProps) {
   const [input, setInput] = useState("");
   const [errorText, setErrorText] = useState<string | null>(null);
+
+  // 与 SourceList 共用同一个 queryKey，因此不会额外发起请求，仅读取共享缓存。
+  const { data: sources } = useSources(notebookId);
+  const hasReadySource = (sources ?? []).some(
+    (source) => source.status === "READY",
+  );
 
   const transport = useMemo(
     () =>

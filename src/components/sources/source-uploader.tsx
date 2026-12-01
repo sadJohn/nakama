@@ -1,9 +1,10 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { upload } from "@vercel/blob/client";
-import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { createSource } from "@/app/actions/source-actions";
+import { sourceKeys } from "@/lib/query/keys";
 
 type UploadFileType = {
   type: "PDF" | "MD";
@@ -55,7 +56,7 @@ async function sha256HexOfFile(file: File): Promise<string> {
 }
 
 export function SourceUploader({ notebookId }: { notebookId: string }) {
-  const router = useRouter();
+  const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -97,7 +98,9 @@ export function SourceUploader({ notebookId }: { notebookId: string }) {
         setError(result.error);
       } else {
         setMessage("已上传，后台处理中");
-        router.refresh();
+        await queryClient.invalidateQueries({
+          queryKey: sourceKeys.list(notebookId),
+        });
       }
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : "上传失败");

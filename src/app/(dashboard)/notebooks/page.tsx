@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
-import Link from "next/link";
 import { Suspense } from "react";
 import { CreateNotebookForm } from "@/components/notebooks/create-notebook-form";
+import { NotebookCard } from "@/components/notebooks/notebook-card";
 import { getDb } from "@/db";
 import { notebooks } from "@/db/schema";
 import { requireUser } from "@/lib/auth-guard";
@@ -33,19 +33,12 @@ async function NotebookList() {
   return (
     <ul className="grid gap-3 sm:grid-cols-2">
       {rows.map((row) => (
-        <li key={row.id}>
-          <Link
-            href={`/notebooks/${row.id}`}
-            className="block rounded-lg border p-4 hover:bg-muted/50"
-          >
-            <p className="font-medium">{row.title}</p>
-            {row.description ? (
-              <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-                {row.description}
-              </p>
-            ) : null}
-          </Link>
-        </li>
+        <NotebookCard
+          key={row.id}
+          id={row.id}
+          title={row.title}
+          description={row.description}
+        />
       ))}
     </ul>
   );

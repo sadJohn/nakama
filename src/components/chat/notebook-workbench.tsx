@@ -5,7 +5,6 @@ import { ChatClient } from "@/components/chat/chat-client";
 import { ChatList } from "@/components/chat/chat-list";
 import { CitationPreviewPanel } from "@/components/chat/citation-preview-panel";
 import { getCitationsForMessage } from "@/components/chat/citation-utils";
-import type { SourceListItem } from "@/components/sources/source-list";
 import { SourcePanel } from "@/components/sources/source-panel";
 import type { ChatMessage } from "@/lib/ai/citations";
 
@@ -16,8 +15,6 @@ type NotebookWorkbenchProps = {
   chats: { id: string; title: string }[];
   activeChatId: string | null;
   messages: ChatMessage[];
-  hasReadySource: boolean;
-  sources: SourceListItem[];
 };
 
 /**
@@ -29,8 +26,6 @@ export function NotebookWorkbench({
   chats,
   activeChatId,
   messages,
-  hasReadySource,
-  sources,
 }: NotebookWorkbenchProps) {
   const [activeCitation, setActiveCitation] = useState<ActiveCitation>(null);
   // 流式对话期间消息只存在于 ChatClient 的 useChat 中；这里持有其实时副本，
@@ -56,7 +51,7 @@ export function NotebookWorkbench({
   return (
     <div className="grid min-h-[600px] grid-cols-1 gap-4 lg:h-[calc(100dvh-140px)] lg:grid-cols-[320px_1fr_360px]">
       <div className="min-h-0 overflow-y-auto">
-        <SourcePanel notebookId={notebookId} sources={sources} />
+        <SourcePanel notebookId={notebookId} />
       </div>
 
       <div className="flex min-h-0 flex-col gap-4">
@@ -68,9 +63,9 @@ export function NotebookWorkbench({
         <ChatClient
           // 切换对话时重建 useChat，避免沿用上一条对话的流式状态
           key={activeChatId ?? "none"}
+          notebookId={notebookId}
           chatId={activeChatId}
           initialMessages={messages}
-          hasReadySource={hasReadySource}
           onMessagesChange={setLiveMessages}
           onCitationClick={(messageId, index) =>
             setActiveCitation({ messageId, index })
