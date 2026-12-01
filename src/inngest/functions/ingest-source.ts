@@ -1,4 +1,4 @@
-import { generateObject } from "ai";
+import { generateText, Output } from "ai";
 import { and, eq, gte, lt } from "drizzle-orm";
 import { z } from "zod";
 import { getDb } from "@/db";
@@ -153,17 +153,19 @@ export const ingestSource = inngest.createFunction(
 
       let object: { summary: string; recommendedQuestions: string[] };
       try {
-        const result = await generateObject({
+        const result = await generateText({
           model: getSummaryModel(),
-          schema: z.object({
-            summary: z.string(),
-            recommendedQuestions: z.array(z.string()).length(3),
+          output: Output.object({
+            schema: z.object({
+              summary: z.string(),
+              recommendedQuestions: z.array(z.string()).length(3),
+            }),
           }),
           prompt: `请用中文为以下文档写一段不超过 200 字的摘要，并给出 3 个推荐问题。\n\n${content.slice(0, 6000)}`,
           maxRetries: 0,
           abortSignal: AbortSignal.timeout(AI_CALL_TIMEOUT_MS),
         });
-        object = result.object;
+        object = result.output;
       } catch (error) {
         if (
           error instanceof Error &&

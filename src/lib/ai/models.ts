@@ -1,10 +1,10 @@
 import "server-only";
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { createGoogle } from "@ai-sdk/google";
 import { getServerEnv, requireEnvValue } from "@/lib/env";
 
 function provider() {
   const env = getServerEnv();
-  return createGoogleGenerativeAI({
+  return createGoogle({
     apiKey: requireEnvValue(env, "GEMINI_API_KEY"),
   });
 }
@@ -18,5 +18,5 @@ export function getChatModel() {
 }
 
 export function getEmbeddingModel() {
-  return provider().textEmbeddingModel(getServerEnv().EMBEDDING_MODEL);
+  return provider().embeddingModel(getServerEnv().EMBEDDING_MODEL);
 }

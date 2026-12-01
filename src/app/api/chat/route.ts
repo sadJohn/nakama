@@ -1,9 +1,11 @@
 import "server-only";
 import {
   convertToModelMessages,
+  createUIMessageStreamResponse,
   isStepCount,
   safeValidateUIMessages,
   streamText,
+  toUIMessageStream,
 } from "ai";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -59,7 +61,7 @@ export async function POST(request: Request): Promise<Response> {
   // 5. 流式生成。
   const result = streamText({
     model: getChatModel(),
-    system: RAG_SYSTEM_PROMPT,
+    instructions: RAG_SYSTEM_PROMPT,
     messages: modelMessages,
     tools,
     stopWhen: isStepCount(6),
@@ -67,22 +69,26 @@ export async function POST(request: Request): Promise<Response> {
 
   // 6. 返回 UI 消息流；onEnd 持久化（citations 只写最后一条 assistant）。
   //    onEnd 内不再调 requireChatAccess：流结束后请求上下文可能已关闭。
-  return result.toUIMessageStreamResponse({
-    originalMessages: uiMessages,
-    onEnd: async ({ messages: updated }) => {
-      const citationsByMessageId = new Map<string, Citation[]>();
-      const lastAssistant = [...updated]
-        .reverse()
-        .find((m) => m.role === "assistant");
-      if (lastAssistant) {
-        citationsByMessageId.set(lastAssistant.id, registry.toArray());
-      }
-      await persistChatMessages(
-        chat.id,
-        updated,
-        citationsByMessageId,
-        getServerEnv().CHAT_MODEL,
-      );
-    },
+  return createUIMessageStreamResponse({
+    stream: toUIMessageStream({
+      stream: result.stream,
+      tools,
+      originalMessages: uiMessages,
+      onEnd: async ({ messages: updated }) => {
+        const citationsByMessageId = new Map<string, Citation[]>();
+        const lastAssistant = [...updated]
+          .reverse()
+          .find((m) => m.role === "assistant");
+        if (lastAssistant) {
+          citationsByMessageId.set(lastAssistant.id, registry.toArray());
+        }
+        await persistChatMessages(
+          chat.id,
+          updated,
+          citationsByMessageId,
+          getServerEnv().CHAT_MODEL,
+        );
+      },
+    }),
   });
 }
