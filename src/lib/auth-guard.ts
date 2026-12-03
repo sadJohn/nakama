@@ -33,17 +33,21 @@ export async function requireUser(): Promise<SessionUser> {
   return user;
 }
 
-export async function findOwnedNotebook(
+const findOwnedNotebookUncached = async (
   userId: string,
   notebookId: string,
-): Promise<Notebook | undefined> {
+): Promise<Notebook | undefined> => {
   const [row] = await getDb()
     .select()
     .from(notebooks)
     .where(ownedNotebookWhere(notebookId, userId))
     .limit(1);
   return row;
-}
+};
+
+// 用 cache() 让同一请求内的多处鉴权（页面、listChatsForNotebook、requireChatAccess）
+// 复用同一次查询，避免重复查同一个笔记本。
+export const findOwnedNotebook = cache(findOwnedNotebookUncached);
 
 export async function requireNotebookAccess(
   notebookId: string,

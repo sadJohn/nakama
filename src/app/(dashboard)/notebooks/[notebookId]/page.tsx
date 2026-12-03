@@ -34,24 +34,25 @@ async function NotebookDetail({
   params: NotebookDetailParams;
   searchParams: NotebookDetailSearchParams;
 }) {
-  const { notebookId } = await params;
-  const notebook = await requireNotebookAccess(notebookId);
-
-  // 知识源列表改由客户端 React Query 获取（SourceList / ChatClient 共享同一 query），
-  // 服务端这里只加载对话相关数据。
-  const chats = await listChatsForNotebook(notebook.id);
-
-  const sp = await searchParams;
+  const [{ notebookId }, sp] = await Promise.all([params, searchParams]);
   // sp.chat 可能是 string | string[] | undefined；仅当为合法 uuid 时采用，
   // 否则回退到最新一条对话，仍为空则 null（工作台显示新建引导）。
   const chatParam = z.uuid().safeParse(sp.chat);
-  const activeChatId = chatParam.success
-    ? chatParam.data
-    : (chats[0]?.id ?? null);
+  const chatIdFromUrl = chatParam.success ? chatParam.data : null;
 
-  const initialMessages = activeChatId
-    ? await loadChatMessages(activeChatId)
-    : [];
+  // 知识源列表由客户端 React Query 获取，服务端只加载对话相关数据。
+  // 三项查询彼此不依赖，并行执行；内部重复的笔记本所有权查询由
+  // findOwnedNotebook 的 React cache() 去重，只会真正查一次库。
+  const [notebook, chats, messagesFromUrl] = await Promise.all([
+    requireNotebookAccess(notebookId),
+    listChatsForNotebook(notebookId),
+    chatIdFromUrl ? loadChatMessages(chatIdFromUrl) : null,
+  ]);
+
+  const activeChatId = chatIdFromUrl ?? chats[0]?.id ?? null;
+  const initialMessages =
+    messagesFromUrl ??
+    (activeChatId ? await loadChatMessages(activeChatId) : []);
 
   return (
     <div className="space-y-6">
