@@ -1,4 +1,5 @@
 "use server";
+import { desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import type { z } from "zod";
@@ -16,6 +17,26 @@ export type NotebookActionState = {
   fieldErrors?: Partial<Record<"title" | "description", string>>;
   success?: boolean;
 };
+
+export type NotebookListItem = {
+  id: string;
+  title: string;
+  description: string | null;
+};
+
+/** 当前用户的笔记本列表，供客户端 React Query 调用。 */
+export async function listNotebooks(): Promise<NotebookListItem[]> {
+  const user = await requireUser();
+  return getDb()
+    .select({
+      id: notebooks.id,
+      title: notebooks.title,
+      description: notebooks.description,
+    })
+    .from(notebooks)
+    .where(eq(notebooks.userId, user.id))
+    .orderBy(desc(notebooks.updatedAt));
+}
 
 function parseForm(formData: FormData) {
   return notebookInputSchema.safeParse({
@@ -65,7 +86,6 @@ export async function createNotebook(
     })
     .returning({ id: notebooks.id });
 
-  revalidatePath("/notebooks");
   redirect(`/notebooks/${row.id}`);
 }
 
@@ -90,7 +110,6 @@ export async function updateNotebook(
     })
     .where(ownedNotebookWhere(notebookId, notebook.userId));
 
-  revalidatePath("/notebooks");
   revalidatePath(`/notebooks/${notebookId}`);
   return { success: true };
 }
@@ -106,6 +125,5 @@ export async function deleteNotebook(
     .delete(notebooks)
     .where(ownedNotebookWhere(notebookId, notebook.userId));
 
-  revalidatePath("/notebooks");
   redirect("/notebooks");
 }

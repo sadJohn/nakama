@@ -7,3 +7,8 @@ export const sourceKeys = {
   /** 某个笔记本下的知识源列表 */
   list: (notebookId: string) => ["sources", notebookId] as const,
 };
+
+export const notebookKeys = {
+  /** 当前用户的笔记本列表（用户由 Server Action 内部解析） */
+  list: () => ["notebooks"] as const,
+};

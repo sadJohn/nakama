@@ -1,4 +1,5 @@
 "use client";
+import { useQueryClient } from "@tanstack/react-query";
 import { useActionState } from "react";
 import {
   deleteNotebook,
@@ -6,6 +7,7 @@ import {
   updateNotebook,
 } from "@/app/(dashboard)/notebooks/actions";
 import { Button } from "@/components/ui/button";
+import { notebookKeys } from "@/lib/query/keys";
 
 const initialState: NotebookActionState = {};
 
@@ -18,6 +20,7 @@ export function NotebookSettings({
   title: string;
   description: string;
 }) {
+  const queryClient = useQueryClient();
   const [updateState, updateAction, updatePending] = useActionState(
     updateNotebook,
     initialState,
@@ -29,7 +32,16 @@ export function NotebookSettings({
 
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <form action={updateAction} className="space-y-3 rounded-lg border p-4">
+      <form
+        action={updateAction}
+        onSubmit={() => {
+          void queryClient.invalidateQueries({
+            queryKey: notebookKeys.list(),
+            refetchType: "none",
+          });
+        }}
+        className="space-y-3 rounded-lg border p-4"
+      >
         <h2 className="text-sm font-medium">编辑信息</h2>
         <input type="hidden" name="notebookId" value={notebookId} />
         <div className="space-y-1">
@@ -77,6 +89,10 @@ export function NotebookSettings({
 
       <form
         action={deleteAction}
+        onSubmit={() => {
+          // 删除后会跳回列表页，直接清空缓存避免已删除的卡片先闪一下。
+          queryClient.removeQueries({ queryKey: notebookKeys.list() });
+        }}
         className="space-y-3 rounded-lg border border-destructive/30 p-4"
       >
         <h2 className="text-sm font-medium">删除笔记本</h2>

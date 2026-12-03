@@ -1,45 +1,12 @@
-import { desc, eq } from "drizzle-orm";
-import { Suspense } from "react";
 import { CreateNotebookForm } from "@/components/notebooks/create-notebook-form";
-import { NotebookCard } from "@/components/notebooks/notebook-card";
-import { getDb } from "@/db";
-import { notebooks } from "@/db/schema";
-import { requireUser } from "@/lib/auth-guard";
+import { NotebookList } from "@/components/notebooks/notebook-list";
 
 export default function NotebooksPage() {
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">我的笔记本</h1>
       <CreateNotebookForm />
-      <Suspense fallback={<div className="h-40" />}>
-        <NotebookList />
-      </Suspense>
+      <NotebookList />
     </div>
-  );
-}
-
-async function NotebookList() {
-  const user = await requireUser();
-  const rows = await getDb()
-    .select()
-    .from(notebooks)
-    .where(eq(notebooks.userId, user.id))
-    .orderBy(desc(notebooks.updatedAt));
-
-  if (rows.length === 0) {
-    return <p className="text-muted-foreground">还没有笔记本，先创建一个。</p>;
-  }
-
-  return (
-    <ul className="grid gap-3 sm:grid-cols-2">
-      {rows.map((row) => (
-        <NotebookCard
-          key={row.id}
-          id={row.id}
-          title={row.title}
-          description={row.description}
-        />
-      ))}
-    </ul>
   );
 }

@@ -1,14 +1,17 @@
 "use client";
+import { useQueryClient } from "@tanstack/react-query";
 import { useActionState } from "react";
 import {
   createNotebook,
   type NotebookActionState,
 } from "@/app/(dashboard)/notebooks/actions";
 import { Button } from "@/components/ui/button";
+import { notebookKeys } from "@/lib/query/keys";
 
 const initialState: NotebookActionState = {};
 
 export function CreateNotebookForm() {
+  const queryClient = useQueryClient();
   const [state, formAction, pending] = useActionState(
     createNotebook,
     initialState,
@@ -17,6 +20,13 @@ export function CreateNotebookForm() {
   return (
     <form
       action={formAction}
+      onSubmit={() => {
+        // 只标记失效、不立刻重取：创建还在提交中，此时拉取会拿到旧列表。
+        void queryClient.invalidateQueries({
+          queryKey: notebookKeys.list(),
+          refetchType: "none",
+        });
+      }}
       className="flex flex-col gap-2 rounded-lg border p-4 sm:flex-row sm:items-start"
     >
       <div className="flex-1 space-y-1">
