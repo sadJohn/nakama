@@ -1,6 +1,6 @@
 import { neon } from "@neondatabase/serverless";
-import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { betterAuth } from "better-auth/minimal";
 import { nextCookies } from "better-auth/next-js";
 import { drizzle } from "drizzle-orm/neon-http";
 
@@ -11,6 +11,6 @@ export const auth = betterAuth({
     drizzle(neon("postgresql://cli:cli@localhost:5432/cli")),
     { provider: "pg", transaction: false },
   ),
-  emailAndPassword: { enabled: true, minPasswordLength: 8 },
+  emailAndPassword: { enabled: true, minPasswordLength: 8, autoSignIn: true },
   plugins: [nextCookies()],
 });

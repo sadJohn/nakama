@@ -1,5 +1,9 @@
 export function loginPathFor(pathname: string | null | undefined): string {
-  if (!pathname?.startsWith("/") || pathname.startsWith("//")) {
+  if (
+    !pathname?.startsWith("/") ||
+    pathname.startsWith("//") ||
+    pathname.startsWith("/\\")
+  ) {
     return "/login";
   }
   return `/login?next=${encodeURIComponent(pathname)}`;
@@ -27,10 +31,13 @@ export function safeRedirectPath(
   value: string | null | undefined,
   fallback = "/notebooks",
 ): string {
-  if (!value?.startsWith("/") || value.startsWith("//")) {
+  if (
+    !value?.startsWith("/") ||
+    value.startsWith("//") ||
+    value.startsWith("/\\")
+  ) {
     return fallback;
   }
-  if (value.startsWith("/\\")) return fallback;
 
   try {
     const url = new URL(value, "http://localhost");
