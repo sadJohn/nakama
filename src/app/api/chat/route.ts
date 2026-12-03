@@ -19,7 +19,7 @@ import { getServerEnv } from "@/lib/env";
 import { enforceRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
 
 const bodySchema = z.object({
-  chatId: z.string().uuid(),
+  chatId: z.uuid(),
   messages: z.array(z.unknown()),
 });
 
