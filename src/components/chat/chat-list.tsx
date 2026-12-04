@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createChat } from "@/app/actions/chat-actions";
+import { createChat } from "@/actions/chats";
 
 type ChatListItem = {
   id: string;

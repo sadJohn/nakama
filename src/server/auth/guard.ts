@@ -3,11 +3,11 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
-import { ownedChatWhere } from "@/lib/chats/queries";
 import { auth } from "@/server/auth/auth";
+import { findChatById } from "@/server/dal/chats";
 import { ownedNotebookWhere } from "@/server/dal/notebooks";
 import { getDb } from "@/server/db";
-import { chats, notebooks } from "@/server/db/schema";
+import { type chats, notebooks } from "@/server/db/schema";
 import { loginPathFor } from "@/shared/auth-redirect";
 
 export type Notebook = typeof notebooks.$inferSelect;
@@ -67,11 +67,7 @@ export async function requireChatAccess(
   chatId: string,
 ): Promise<{ chat: Chat; notebook: Notebook }> {
   const user = await requireUser();
-  const [chat] = await getDb()
-    .select()
-    .from(chats)
-    .where(ownedChatWhere(chatId, user.id))
-    .limit(1);
+  const chat = await findChatById(chatId, user.id);
   if (!chat) notFound();
   const notebook = await findOwnedNotebook(user.id, chat.notebookId);
   if (!notebook) notFound();

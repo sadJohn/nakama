@@ -9,12 +9,12 @@ import {
 } from "ai";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { persistChatMessages } from "@/lib/chats/persistence";
 import { getChatModel } from "@/server/ai/models";
 import { buildChatTools, RAG_SYSTEM_PROMPT } from "@/server/ai/tools";
 import { requireChatAccess } from "@/server/auth/guard";
 import { getServerEnv } from "@/server/infra/env";
 import { enforceRateLimit, rateLimitHeaders } from "@/server/infra/rate-limit";
+import { persistChatMessages } from "@/server/services/chats";
 import { CitationRegistry } from "@/shared/ai/citations";
 import type { ChatMessage } from "@/shared/types/chat";
 import type { Citation } from "@/shared/types/citation";

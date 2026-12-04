@@ -1,52 +1,53 @@
 import "server-only";
-import { asc, desc, eq } from "drizzle-orm";
 import {
-  type Chat,
   requireChatAccess,
   requireNotebookAccess,
+  requireUser,
 } from "@/server/auth/guard";
-import { getDb } from "@/server/db";
 import {
-  type Citation,
-  chats,
-  type messageRole,
-  messages as messagesTable,
-} from "@/server/db/schema";
-import type { ChatMessage } from "@/shared/types/chat";
+  insertChat,
+  listChatsByNotebook,
+  listMessagesByChat,
+  type MessageInsert,
+  replaceMessages,
+} from "@/server/dal/chats";
+import type { messageRole } from "@/server/db/schema";
+import type { ChatMessage, ChatSummary } from "@/shared/types/chat";
+import type { Citation } from "@/shared/types/citation";
 
 /**
- * 列出某笔记本下的全部对话，按最近更新倒序。
- * 从 SSR 页面调用，请求上下文存活，故在此鉴权。
+ * 对话 service：负责鉴权与业务编排，返回 DTO；不写 UI 文案。
  */
+
 export async function listChatsForNotebook(
   notebookId: string,
-): Promise<Chat[]> {
+): Promise<ChatSummary[]> {
   await requireNotebookAccess(notebookId);
-  return getDb()
-    .select()
-    .from(chats)
-    .where(eq(chats.notebookId, notebookId))
-    .orderBy(desc(chats.updatedAt));
+  const rows = await listChatsByNotebook(notebookId);
+  return rows.map((row) => ({ id: row.id, title: row.title }));
 }
 
 /**
  * 加载某对话的全部消息，按创建时间升序。
  * parts 列为 unknown[]，向已知类型断言；路由层用 safeValidateUIMessages 兜底校验。
- * 从 SSR 页面调用，请求上下文存活，故在此鉴权。
  */
 export async function loadChatMessages(chatId: string): Promise<ChatMessage[]> {
   await requireChatAccess(chatId);
-  const rows = await getDb()
-    .select()
-    .from(messagesTable)
-    .where(eq(messagesTable.chatId, chatId))
-    .orderBy(asc(messagesTable.createdAt));
+  const rows = await listMessagesByChat(chatId);
   return rows.map((row) => ({
     id: row.id,
     role: row.role,
     parts: row.parts as ChatMessage["parts"],
     ...(row.citations ? { citations: row.citations } : {}),
   }));
+}
+
+export async function createChatForUser(
+  notebookId: string,
+): Promise<{ id: string } | undefined> {
+  const notebook = await requireNotebookAccess(notebookId);
+  const user = await requireUser();
+  return insertChat(notebook.id, user.id, "新对话");
 }
 
 /**
@@ -68,7 +69,7 @@ export async function persistChatMessages(
   // DB 的 message_role 枚举仅允许 "user" | "assistant"；UIMessage.role
   // 类型更宽（含 "system"），但本流程不持久化 system 消息（系统提示走 system 参数），
   // 故向列类型收窄断言。
-  const rows = messages.map((m, i) => ({
+  const rows: MessageInsert[] = messages.map((m, i) => ({
     id: crypto.randomUUID(),
     chatId,
     role: m.role as (typeof messageRole.enumValues)[number],
@@ -77,8 +78,5 @@ export async function persistChatMessages(
     model: m.role === "assistant" ? model : null,
     createdAt: new Date(now + i),
   }));
-  await getDb().batch([
-    getDb().delete(messagesTable).where(eq(messagesTable.chatId, chatId)),
-    getDb().insert(messagesTable).values(rows),
-  ]);
+  await replaceMessages(chatId, rows);
 }

@@ -2,11 +2,11 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { NotebookWorkbench } from "@/components/chat/notebook-workbench";
 import { NotebookSettings } from "@/components/notebooks/notebook-settings";
+import { requireNotebookAccess } from "@/server/auth/guard";
 import {
   listChatsForNotebook,
   loadChatMessages,
-} from "@/lib/chats/persistence";
-import { requireNotebookAccess } from "@/server/auth/guard";
+} from "@/server/services/chats";
 
 type NotebookDetailParams = Promise<{ notebookId: string }>;
 type NotebookDetailSearchParams = Promise<{
