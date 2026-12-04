@@ -1,8 +1,8 @@
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { describe, expect, it } from "vitest";
-import { notebooks } from "@/db/schema";
 import { ownedNotebookWhere } from "@/lib/notebooks/queries";
+import { notebooks } from "@/server/db/schema";
 
 const db = drizzle(neon("postgresql://user:pass@localhost:5432/nakama"));
 

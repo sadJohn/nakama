@@ -2,9 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getDb } from "@/db";
-import { chats } from "@/db/schema";
 import { requireNotebookAccess, requireUser } from "@/lib/auth-guard";
+import { getDb } from "@/server/db";
+import { chats } from "@/server/db/schema";
 
 export type CreateChatResult = { chatId: string } | { error: string };
 

@@ -9,7 +9,7 @@ import {
   sourceStatus,
   sources,
   sourceType,
-} from "@/db/schema";
+} from "@/server/db/schema";
 
 describe("schema", () => {
   it("表名固定", () => {

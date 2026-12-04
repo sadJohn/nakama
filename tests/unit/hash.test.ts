@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sha256Hex } from "@/lib/hash";
+import { sha256Hex } from "@/server/infra/hash";
 
 describe("sha256Hex", () => {
   it("字符串与字节序列得到同一摘要", () => {

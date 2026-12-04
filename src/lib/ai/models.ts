@@ -1,6 +1,6 @@
 import "server-only";
 import { createGoogle } from "@ai-sdk/google";
-import { getServerEnv, requireEnvValue } from "@/lib/env";
+import { getServerEnv, requireEnvValue } from "@/server/infra/env";
 
 function provider() {
   const env = getServerEnv();

@@ -20,8 +20,6 @@
 import { generateText, Output } from "ai";
 import { and, eq, gte, lt } from "drizzle-orm";
 import { z } from "zod";
-import { getDb } from "@/db";
-import { documentChunks, sources } from "@/db/schema";
 import { inngest } from "@/inngest/client";
 import { chunkText } from "@/lib/ai/chunk";
 import {
@@ -35,10 +33,12 @@ import {
   extractTextFromMarkdown,
 } from "@/lib/ai/extract";
 import { getSummaryModel } from "@/lib/ai/models";
-import { downloadPrivateBlob } from "@/lib/blob";
-import { isUniqueViolation } from "@/lib/db/errors";
-import { sha256Hex } from "@/lib/hash";
-import { fetchUrl } from "@/lib/security/url-guard";
+import { getDb } from "@/server/db";
+import { isUniqueViolation } from "@/server/db/errors";
+import { documentChunks, sources } from "@/server/db/schema";
+import { downloadPrivateBlob } from "@/server/infra/blob";
+import { sha256Hex } from "@/server/infra/hash";
+import { fetchUrl } from "@/server/infra/url-guard";
 
 /** 单次 AI 调用上限：模型过载时快速失败，交给 Inngest 重试，避免任务无限挂起。 */
 const AI_CALL_TIMEOUT_MS = 120_000;

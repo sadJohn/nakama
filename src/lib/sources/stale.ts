@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, inArray, sql } from "drizzle-orm";
-import { getDb } from "@/db";
-import { sources } from "@/db/schema";
+import { getDb } from "@/server/db";
+import { sources } from "@/server/db/schema";
 
 /** 超过该时长仍未完成的 PENDING / PROCESSING 知识源会被判定为超时失败。 */
 export const STALE_SOURCE_MINUTES = 10;

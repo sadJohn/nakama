@@ -3,11 +3,11 @@ import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
-import { getDb } from "@/db";
-import { chats, notebooks } from "@/db/schema";
 import { auth } from "@/lib/auth";
 import { ownedChatWhere } from "@/lib/chats/queries";
 import { ownedNotebookWhere } from "@/lib/notebooks/queries";
+import { getDb } from "@/server/db";
+import { chats, notebooks } from "@/server/db/schema";
 import { loginPathFor } from "@/shared/auth-redirect";
 
 export type Notebook = typeof notebooks.$inferSelect;

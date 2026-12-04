@@ -5,7 +5,7 @@ import {
   enforceRateLimit,
   RateLimitExceededError,
   rateLimitHeaders,
-} from "@/lib/rate-limit";
+} from "@/server/infra/rate-limit";
 import {
   ALLOWED_UPLOAD_MIME_TYPES,
   MAX_UPLOAD_BYTES,

@@ -5,8 +5,8 @@ import "dotenv/config";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
 import { describe, expect, it } from "vitest";
-import * as schema from "@/db/schema";
 import { queryChunksByVector } from "@/lib/ai/retrieval";
+import * as schema from "@/server/db/schema";
 
 const db = drizzle(neon("postgresql://user:pass@localhost:5432/nakama"), {
   schema,

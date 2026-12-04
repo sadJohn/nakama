@@ -4,7 +4,7 @@ import {
   fetchUrl,
   resolvePublicHost,
   validateUrlPolicy,
-} from "@/lib/security/url-guard";
+} from "@/server/infra/url-guard";
 
 describe("validateUrlPolicy", () => {
   it("拒绝非 http(s) 协议", () => {

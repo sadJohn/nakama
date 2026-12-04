@@ -1,7 +1,7 @@
 import "server-only";
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
-import { getServerEnv } from "@/lib/env";
+import { getServerEnv } from "@/server/infra/env";
 
 export const RATE_LIMITS = {
   chat: { limit: 20, windowMs: 60_000, prefix: "nakama:rl:chat" },

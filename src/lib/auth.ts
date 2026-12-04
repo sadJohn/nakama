@@ -2,9 +2,9 @@ import "server-only";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { betterAuth } from "better-auth/minimal";
 import { nextCookies } from "better-auth/next-js";
-import { getDb } from "@/db";
-import * as schema from "@/db/schema";
-import { getServerEnv } from "@/lib/env";
+import { getDb } from "@/server/db";
+import * as schema from "@/server/db/schema";
+import { getServerEnv } from "@/server/infra/env";
 
 const env = getServerEnv();
 

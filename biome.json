@@ -17,8 +17,8 @@
       "!docs/superpowers",
       "!public",
       "!PROJECT_SPEC.md",
-      "!src/db/migrations/meta",
-      "!src/db/auth-schema.ts"
+      "!src/server/db/migrations/meta",
+      "!src/server/db/auth-schema.ts"
     ]
   },
   "formatter": {

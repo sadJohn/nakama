@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { parseServerEnv, requireEnvValue, serverEnvSchema } from "@/lib/env";
+import {
+  parseServerEnv,
+  requireEnvValue,
+  serverEnvSchema,
+} from "@/server/infra/env";
 
 describe("server env", () => {
   it("缺少 DATABASE_URL 时抛出包含变量名的错误", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { resolveMigrationUrl } from "@/db/config";
+import { resolveMigrationUrl } from "@/server/db/config";
 
 describe("migration url", () => {
   it("优先使用 DATABASE_URL_UNPOOLED", () => {
@@ -24,6 +24,6 @@ describe("db module", () => {
   it("import 时不因缺少环境变量而抛错", async () => {
     vi.resetModules();
     delete process.env.DATABASE_URL;
-    await expect(import("@/db")).resolves.toBeDefined();
+    await expect(import("@/server/db")).resolves.toBeDefined();
   });
 });

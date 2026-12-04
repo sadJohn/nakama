@@ -1,9 +1,9 @@
 import "server-only";
 import { asc, cosineDistance, eq, sql } from "drizzle-orm";
-import { getDb } from "@/db";
-import { documentChunks, sources } from "@/db/schema";
 import { embedTexts } from "@/lib/ai/embedding";
 import { requireNotebookAccess } from "@/lib/auth-guard";
+import { getDb } from "@/server/db";
+import { documentChunks, sources } from "@/server/db/schema";
 
 /** 单次检索默认返回的 Top-K 数量。 */
 export const RETRIEVAL_LIMIT = 5;

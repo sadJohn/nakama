@@ -3,7 +3,7 @@ import {
   MemorySlidingWindow,
   RateLimitExceededError,
   rateLimitHeaders,
-} from "@/lib/rate-limit";
+} from "@/server/infra/rate-limit";
 
 describe("MemorySlidingWindow", () => {
   it("允许 limit 次，第 limit+1 次拒绝", () => {

@@ -1,17 +1,17 @@
 import "server-only";
 import { asc, desc, eq } from "drizzle-orm";
-import { getDb } from "@/db";
-import {
-  type Citation,
-  chats,
-  type messageRole,
-  messages as messagesTable,
-} from "@/db/schema";
 import {
   type Chat,
   requireChatAccess,
   requireNotebookAccess,
 } from "@/lib/auth-guard";
+import { getDb } from "@/server/db";
+import {
+  type Citation,
+  chats,
+  type messageRole,
+  messages as messagesTable,
+} from "@/server/db/schema";
 import type { ChatMessage } from "@/shared/types/chat";
 
 /**

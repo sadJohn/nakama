@@ -3,14 +3,14 @@
 import { and, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getDb } from "@/db";
-import { notebooks, sources } from "@/db/schema";
 import { inngest } from "@/inngest/client";
 import { requireNotebookAccess, requireUser } from "@/lib/auth-guard";
-import { isUniqueViolation } from "@/lib/db/errors";
-import { sha256Hex } from "@/lib/hash";
-import { enforceRateLimit } from "@/lib/rate-limit";
 import { reapStaleSources } from "@/lib/sources/stale";
+import { getDb } from "@/server/db";
+import { isUniqueViolation } from "@/server/db/errors";
+import { notebooks, sources } from "@/server/db/schema";
+import { sha256Hex } from "@/server/infra/hash";
+import { enforceRateLimit } from "@/server/infra/rate-limit";
 import {
   type CreateSourceInput,
   createSourceInputSchema,

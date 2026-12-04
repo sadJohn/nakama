@@ -1,6 +1,6 @@
 import "server-only";
 import { get } from "@vercel/blob";
-import { getServerEnv, requireEnvValue } from "@/lib/env";
+import { getServerEnv, requireEnvValue } from "@/server/infra/env";
 
 export async function downloadPrivateBlob(pathname: string): Promise<Buffer> {
   const result = await get(pathname, {

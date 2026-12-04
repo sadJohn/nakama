@@ -1,5 +1,5 @@
 import { and, eq, sql } from "drizzle-orm";
-import { notebooks } from "@/db/schema";
+import { notebooks } from "@/server/db/schema";
 
 export function ownedNotebookWhere(notebookId: string, userId: string) {
   return (

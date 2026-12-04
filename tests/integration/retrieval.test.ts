@@ -6,8 +6,8 @@ import { neon } from "@neondatabase/serverless";
 import { eq } from "drizzle-orm";
 import { drizzle, type NeonHttpDatabase } from "drizzle-orm/neon-http";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import * as schema from "@/db/schema";
 import { queryChunksByVector } from "@/lib/ai/retrieval";
+import * as schema from "@/server/db/schema";
 
 const TEST_DATABASE_URL = process.env.TEST_DATABASE_URL;
 const run = TEST_DATABASE_URL ? describe : describe.skip;

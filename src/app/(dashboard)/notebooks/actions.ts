@@ -3,10 +3,10 @@ import { desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import type { z } from "zod";
-import { getDb } from "@/db";
-import { notebooks } from "@/db/schema";
 import { requireNotebookAccess, requireUser } from "@/lib/auth-guard";
 import { ownedNotebookWhere } from "@/lib/notebooks/queries";
+import { getDb } from "@/server/db";
+import { notebooks } from "@/server/db/schema";
 import {
   notebookIdSchema,
   notebookInputSchema,
