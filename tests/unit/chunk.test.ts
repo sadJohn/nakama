@@ -3,7 +3,7 @@ import {
   CHUNK_OVERLAP_CHARS,
   chunkText,
   MAX_CHUNK_CHARS,
-} from "@/lib/ai/chunk";
+} from "@/server/ai/chunk";
 
 const LONE_SURROGATE =
   /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;

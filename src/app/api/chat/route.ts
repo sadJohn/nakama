@@ -9,9 +9,9 @@ import {
 } from "ai";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getChatModel } from "@/lib/ai/models";
-import { buildChatTools, RAG_SYSTEM_PROMPT } from "@/lib/ai/tools";
 import { persistChatMessages } from "@/lib/chats/persistence";
+import { getChatModel } from "@/server/ai/models";
+import { buildChatTools, RAG_SYSTEM_PROMPT } from "@/server/ai/tools";
 import { requireChatAccess } from "@/server/auth/guard";
 import { getServerEnv } from "@/server/infra/env";
 import { enforceRateLimit, rateLimitHeaders } from "@/server/infra/rate-limit";

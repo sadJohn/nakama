@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeChatError } from "@/lib/ai/chat-error";
+import { describeChatError } from "@/shared/ai/chat-error";
 
 describe("describeChatError", () => {
   it("429 映射为限流提示", () => {

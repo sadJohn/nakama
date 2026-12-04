@@ -3,7 +3,7 @@ import {
   assertEmbeddingDimensions,
   EMBEDDING_DIMENSIONS,
   embedTexts,
-} from "@/lib/ai/embedding";
+} from "@/server/ai/embedding";
 
 describe("embedding", () => {
   it("接受 1536 维向量", () => {

@@ -21,18 +21,18 @@ import { generateText, Output } from "ai";
 import { and, eq, gte, lt } from "drizzle-orm";
 import { z } from "zod";
 import { inngest } from "@/inngest/client";
-import { chunkText } from "@/lib/ai/chunk";
+import { chunkText } from "@/server/ai/chunk";
 import {
   EMBED_BATCH_SIZE,
   EMBEDDING_DIMENSIONS,
   embedTexts,
-} from "@/lib/ai/embedding";
+} from "@/server/ai/embedding";
 import {
   extractFromUrl,
   extractPdfText,
   extractTextFromMarkdown,
-} from "@/lib/ai/extract";
-import { getSummaryModel } from "@/lib/ai/models";
+} from "@/server/ai/extract";
+import { getSummaryModel } from "@/server/ai/models";
 import { getDb } from "@/server/db";
 import { isUniqueViolation } from "@/server/db/errors";
 import { documentChunks, sources } from "@/server/db/schema";

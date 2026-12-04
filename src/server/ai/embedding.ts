@@ -15,7 +15,7 @@
 
 import "server-only";
 import { embedMany } from "ai";
-import { getEmbeddingModel } from "@/lib/ai/models";
+import { getEmbeddingModel } from "@/server/ai/models";
 
 /**
  * 向量维度：必须与所用的 embedding 模型输出维度、以及数据库中向量列的维度保持一致。

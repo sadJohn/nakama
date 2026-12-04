@@ -1,6 +1,6 @@
 import "server-only";
 import { asc, cosineDistance, eq, sql } from "drizzle-orm";
-import { embedTexts } from "@/lib/ai/embedding";
+import { embedTexts } from "@/server/ai/embedding";
 import { requireNotebookAccess } from "@/server/auth/guard";
 import { getDb } from "@/server/db";
 import { documentChunks, sources } from "@/server/db/schema";

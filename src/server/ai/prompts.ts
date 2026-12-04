@@ -1,10 +1,12 @@
+import "server-only";
+
 /**
  * RAG 系统提示词（spec 5.B.4）：要求模型只引用本轮 searchKnowledgeBase 返回的
  * 片段，编号严格取本次结果中的 citationIndex，检索为空时回答"知识库中未找到相关内容"，
  * 禁止编造引用编号。
  *
  * Phase 5 追加生成式 UI 工具的调用约束：卡片内容同样只能来自检索片段。
- * 本文件无 server-only，客户端与 Vitest 均可引用（便于单测断言）。
+ * 系统提示词不得进入客户端包（单测通过 vitest 的 server-only stub 断言）。
  */
 export const RAG_SYSTEM_PROMPT: string = `你是基于私有知识库的中文助手，回答必须依据 \`searchKnowledgeBase\` 返回的片段。
 

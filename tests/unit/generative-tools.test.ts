@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RAG_SYSTEM_PROMPT } from "@/lib/ai/prompts";
+import { RAG_SYSTEM_PROMPT } from "@/server/ai/prompts";
 import {
   comparisonTableInputSchema,
   comparisonTableToMarkdown,

@@ -12,7 +12,7 @@ import {
   extractFromUrl,
   extractPdfText,
   extractTextFromMarkdown,
-} from "@/lib/ai/extract";
+} from "@/server/ai/extract";
 
 beforeEach(() => {
   extractPdfTextMock.mockReset();
