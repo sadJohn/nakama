@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
-import { requireUser } from "@/lib/auth-guard";
+import { requireUser } from "@/server/auth/guard";
 
 export default function DashboardLayout({
   children,

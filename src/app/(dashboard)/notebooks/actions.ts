@@ -3,8 +3,8 @@ import { desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import type { z } from "zod";
-import { requireNotebookAccess, requireUser } from "@/lib/auth-guard";
 import { ownedNotebookWhere } from "@/lib/notebooks/queries";
+import { requireNotebookAccess, requireUser } from "@/server/auth/guard";
 import { getDb } from "@/server/db";
 import { notebooks } from "@/server/db/schema";
 import {

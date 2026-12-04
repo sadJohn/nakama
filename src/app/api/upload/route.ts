@@ -1,6 +1,6 @@
 import { type HandleUploadBody, handleUpload } from "@vercel/blob/client";
 import { NextResponse } from "next/server";
-import { findOwnedNotebook, getSessionUser } from "@/lib/auth-guard";
+import { findOwnedNotebook, getSessionUser } from "@/server/auth/guard";
 import {
   enforceRateLimit,
   RateLimitExceededError,

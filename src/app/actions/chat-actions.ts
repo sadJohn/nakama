@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { requireNotebookAccess, requireUser } from "@/lib/auth-guard";
+import { requireNotebookAccess, requireUser } from "@/server/auth/guard";
 import { getDb } from "@/server/db";
 import { chats } from "@/server/db/schema";
 

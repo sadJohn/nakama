@@ -4,7 +4,7 @@ import {
   type Chat,
   requireChatAccess,
   requireNotebookAccess,
-} from "@/lib/auth-guard";
+} from "@/server/auth/guard";
 import { getDb } from "@/server/db";
 import {
   type Citation,

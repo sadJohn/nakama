@@ -1,7 +1,7 @@
 import "server-only";
 import { tool } from "ai";
 import { z } from "zod";
-import { requireNotebookAccess } from "@/lib/auth-guard";
+import { requireNotebookAccess } from "@/server/auth/guard";
 import type { CitationRegistry } from "@/shared/ai/citations";
 import { generativeTools } from "@/shared/ai/generative-tools";
 import { retrieveChunksForNotebook } from "./retrieval";
