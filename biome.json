@@ -47,5 +47,76 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/components/**", "src/hooks/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["@/server/**"],
+                    "message": "客户端模块只能通过 @/actions 访问服务端"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/shared/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/server/**",
+                      "@/actions/**",
+                      "@/components/**",
+                      "@/hooks/**"
+                    ],
+                    "message": "shared 必须保持双端可用"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/actions/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/server/dal/**",
+                      "@/components/**",
+                      "@/hooks/**"
+                    ],
+                    "message": "action 只能调用 service，不得直连 dal 或 UI"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
