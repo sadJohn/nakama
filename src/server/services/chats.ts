@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import {
   requireChatAccess,
   requireNotebookAccess,
@@ -19,13 +20,14 @@ import type { Citation } from "@/shared/types/citation";
  * 对话 service：负责鉴权与业务编排，返回 DTO；不写 UI 文案。
  */
 
-export async function listChatsForNotebook(
-  notebookId: string,
-): Promise<ChatSummary[]> {
-  await requireNotebookAccess(notebookId);
-  const rows = await listChatsByNotebook(notebookId);
-  return rows.map((row) => ({ id: row.id, title: row.title }));
-}
+// 用 cache() 让同一请求内的多处调用（对话列表、activeChatId 推导）只查一次库。
+export const listChatsForNotebook = cache(
+  async (notebookId: string): Promise<ChatSummary[]> => {
+    await requireNotebookAccess(notebookId);
+    const rows = await listChatsByNotebook(notebookId);
+    return rows.map((row) => ({ id: row.id, title: row.title }));
+  },
+);
 
 /**
  * 加载某对话的全部消息，按创建时间升序。

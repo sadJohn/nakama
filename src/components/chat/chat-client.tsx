@@ -9,7 +9,7 @@ import { useSources } from "@/hooks/use-sources";
 import { describeChatError } from "@/shared/ai/chat-error";
 import type { ChatMessage as ChatMessageType } from "@/shared/types/chat";
 
-type ChatClientProps = {
+export type ChatClientProps = {
   chatId: string | null;
   initialMessages: ChatMessageType[];
   onCitationClick: (messageId: string, index: number) => void;
