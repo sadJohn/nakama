@@ -3,6 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { retrySource } from "@/actions/sources";
+import { useNotebookId } from "@/components/providers/notebook-provider";
 import { SourceStatusBadge } from "@/components/sources/source-status-badge";
 import { useSources } from "@/hooks/use-sources";
 import { sourceKeys } from "@/shared/query-keys";
@@ -15,7 +16,8 @@ const TYPE_LABELS: Record<SourceType, string> = {
   TEXT: "文本",
 };
 
-export function SourceList({ notebookId }: { notebookId: string }) {
+export function SourceList() {
+  const notebookId = useNotebookId();
   const queryClient = useQueryClient();
   const [retrying, setRetrying] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);

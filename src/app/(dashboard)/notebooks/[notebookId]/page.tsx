@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { z } from "zod";
 import { NotebookWorkbench } from "@/components/chat/notebook-workbench";
 import { NotebookSettings } from "@/components/notebooks/notebook-settings";
+import { NotebookProvider } from "@/components/providers/notebook-provider";
 import { requireNotebookAccess } from "@/server/auth/guard";
 import {
   listChatsForNotebook,
@@ -62,17 +63,21 @@ async function NotebookDetail({
           {notebook.description ?? "暂无描述"}
         </p>
       </div>
-      <NotebookSettings
-        notebookId={notebook.id}
-        title={notebook.title}
-        description={notebook.description ?? ""}
-      />
-      <NotebookWorkbench
-        notebookId={notebook.id}
-        chats={chats.map((c) => ({ id: c.id, title: c.title }))}
-        activeChatId={activeChatId}
-        messages={initialMessages}
-      />
+      <NotebookProvider
+        key={notebook.id}
+        notebook={{
+          id: notebook.id,
+          title: notebook.title,
+          description: notebook.description,
+        }}
+      >
+        <NotebookSettings />
+        <NotebookWorkbench
+          chats={chats.map((c) => ({ id: c.id, title: c.title }))}
+          activeChatId={activeChatId}
+          messages={initialMessages}
+        />
+      </NotebookProvider>
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { createChat } from "@/actions/chats";
+import { useNotebookId } from "@/components/providers/notebook-provider";
 
 type ChatListItem = {
   id: string;
@@ -12,10 +13,10 @@ type ChatListItem = {
 type ChatListProps = {
   chats: ChatListItem[];
   activeChatId: string | null;
-  notebookId: string;
 };
 
-export function ChatList({ chats, activeChatId, notebookId }: ChatListProps) {
+export function ChatList({ chats, activeChatId }: ChatListProps) {
+  const notebookId = useNotebookId();
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

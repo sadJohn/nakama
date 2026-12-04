@@ -6,20 +6,14 @@ import {
   type NotebookActionState,
   updateNotebook,
 } from "@/actions/notebooks";
+import { useNotebook } from "@/components/providers/notebook-provider";
 import { Button } from "@/components/ui/button";
 import { notebookKeys } from "@/shared/query-keys";
 
 const initialState: NotebookActionState = {};
 
-export function NotebookSettings({
-  notebookId,
-  title,
-  description,
-}: {
-  notebookId: string;
-  title: string;
-  description: string;
-}) {
+export function NotebookSettings() {
+  const notebook = useNotebook();
   const queryClient = useQueryClient();
   const [updateState, updateAction, updatePending] = useActionState(
     updateNotebook,
@@ -43,11 +37,11 @@ export function NotebookSettings({
         className="space-y-3 rounded-lg border p-4"
       >
         <h2 className="text-sm font-medium">编辑信息</h2>
-        <input type="hidden" name="notebookId" value={notebookId} />
+        <input type="hidden" name="notebookId" value={notebook.id} />
         <div className="space-y-1">
           <input
             name="title"
-            defaultValue={title}
+            defaultValue={notebook.title}
             required
             maxLength={120}
             className="h-9 w-full rounded-lg border bg-background px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -61,7 +55,7 @@ export function NotebookSettings({
         <div className="space-y-1">
           <textarea
             name="description"
-            defaultValue={description}
+            defaultValue={notebook.description ?? ""}
             maxLength={500}
             rows={3}
             className="w-full rounded-lg border bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -99,7 +93,7 @@ export function NotebookSettings({
         <p className="text-xs text-muted-foreground">
           删除后知识源与对话将一并移除，且无法恢复。
         </p>
-        <input type="hidden" name="notebookId" value={notebookId} />
+        <input type="hidden" name="notebookId" value={notebook.id} />
         <Button type="submit" variant="destructive" disabled={deletePending}>
           {deletePending ? "删除中..." : "删除"}
         </Button>

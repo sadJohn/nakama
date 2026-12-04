@@ -11,7 +11,6 @@ import type { ChatMessage } from "@/shared/types/chat";
 type ActiveCitation = { messageId: string; index: number } | null;
 
 type NotebookWorkbenchProps = {
-  notebookId: string;
   chats: { id: string; title: string }[];
   activeChatId: string | null;
   messages: ChatMessage[];
@@ -22,7 +21,6 @@ type NotebookWorkbenchProps = {
  * activeCitation 状态在本层持有，点击角标时回传并驱动右栏高亮。
  */
 export function NotebookWorkbench({
-  notebookId,
   chats,
   activeChatId,
   messages,
@@ -51,19 +49,14 @@ export function NotebookWorkbench({
   return (
     <div className="grid min-h-[600px] grid-cols-1 gap-4 lg:h-[calc(100dvh-140px)] lg:grid-cols-[320px_1fr_360px]">
       <div className="min-h-0 overflow-y-auto">
-        <SourcePanel notebookId={notebookId} />
+        <SourcePanel />
       </div>
 
       <div className="flex min-h-0 flex-col gap-4">
-        <ChatList
-          chats={chats}
-          activeChatId={activeChatId}
-          notebookId={notebookId}
-        />
+        <ChatList chats={chats} activeChatId={activeChatId} />
         <ChatClient
           // 切换对话时重建 useChat，避免沿用上一条对话的流式状态
           key={activeChatId ?? "none"}
-          notebookId={notebookId}
           chatId={activeChatId}
           initialMessages={messages}
           onMessagesChange={setLiveMessages}

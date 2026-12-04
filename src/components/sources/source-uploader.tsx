@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { upload } from "@vercel/blob/client";
 import { useRef, useState } from "react";
 import { createSource } from "@/actions/sources";
+import { useNotebookId } from "@/components/providers/notebook-provider";
 import { sourceKeys } from "@/shared/query-keys";
 
 type UploadFileType = {
@@ -55,7 +56,8 @@ async function sha256HexOfFile(file: File): Promise<string> {
     .join("");
 }
 
-export function SourceUploader({ notebookId }: { notebookId: string }) {
+export function SourceUploader() {
+  const notebookId = useNotebookId();
   const queryClient = useQueryClient();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);

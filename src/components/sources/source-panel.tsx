@@ -3,11 +3,13 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { type SubmitEvent, useState } from "react";
 import { createTextSource, createUrlSource } from "@/actions/sources";
+import { useNotebookId } from "@/components/providers/notebook-provider";
 import { SourceList } from "@/components/sources/source-list";
 import { SourceUploader } from "@/components/sources/source-uploader";
 import { sourceKeys } from "@/shared/query-keys";
 
-export function SourcePanel({ notebookId }: { notebookId: string }) {
+export function SourcePanel() {
+  const notebookId = useNotebookId();
   const queryClient = useQueryClient();
 
   const [text, setText] = useState("");
@@ -58,7 +60,7 @@ export function SourcePanel({ notebookId }: { notebookId: string }) {
     <section className="space-y-4 rounded-lg border p-4">
       <h2 className="text-sm font-semibold">知识源</h2>
 
-      <SourceUploader notebookId={notebookId} />
+      <SourceUploader />
 
       <form className="space-y-2" onSubmit={submitText}>
         <textarea
@@ -106,7 +108,7 @@ export function SourcePanel({ notebookId }: { notebookId: string }) {
         ) : null}
       </form>
 
-      <SourceList notebookId={notebookId} />
+      <SourceList />
     </section>
   );
 }

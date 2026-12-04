@@ -4,12 +4,12 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { ChatMessage } from "@/components/chat/chat-message";
+import { useNotebookId } from "@/components/providers/notebook-provider";
 import { useSources } from "@/hooks/use-sources";
 import { describeChatError } from "@/shared/ai/chat-error";
 import type { ChatMessage as ChatMessageType } from "@/shared/types/chat";
 
 type ChatClientProps = {
-  notebookId: string;
   chatId: string | null;
   initialMessages: ChatMessageType[];
   onCitationClick: (messageId: string, index: number) => void;
@@ -19,12 +19,12 @@ type ChatClientProps = {
 const BUSY_STATUSES = new Set(["streaming", "submitted"]);
 
 export function ChatClient({
-  notebookId,
   chatId,
   initialMessages,
   onCitationClick,
   onMessagesChange,
 }: ChatClientProps) {
+  const notebookId = useNotebookId();
   const [input, setInput] = useState("");
   const [errorText, setErrorText] = useState<string | null>(null);
 
