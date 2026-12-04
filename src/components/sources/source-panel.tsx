@@ -2,10 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { type SubmitEvent, useState } from "react";
-import {
-  createTextSource,
-  createUrlSource,
-} from "@/app/actions/source-actions";
+import { createTextSource, createUrlSource } from "@/actions/sources";
 import { SourceList } from "@/components/sources/source-list";
 import { SourceUploader } from "@/components/sources/source-uploader";
 import { sourceKeys } from "@/shared/query-keys";

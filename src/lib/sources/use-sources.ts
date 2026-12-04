@@ -1,7 +1,7 @@
 "use client";
 
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { listSources } from "@/app/actions/source-actions";
+import { listSources } from "@/actions/sources";
 import { sourceKeys } from "@/shared/query-keys";
 import type { SourceListItem, SourceStatus } from "@/shared/types/source";
 

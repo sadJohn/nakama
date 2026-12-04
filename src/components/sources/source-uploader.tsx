@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { upload } from "@vercel/blob/client";
 import { useRef, useState } from "react";
-import { createSource } from "@/app/actions/source-actions";
+import { createSource } from "@/actions/sources";
 import { sourceKeys } from "@/shared/query-keys";
 
 type UploadFileType = {
