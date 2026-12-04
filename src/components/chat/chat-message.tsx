@@ -5,10 +5,8 @@ import { Streamdown } from "streamdown";
 import { CitationBadge } from "@/components/chat/citation-badge";
 import { getCitationsForMessage } from "@/components/chat/citation-utils";
 import { GenerativeUIPart } from "@/components/chat/generative/generative-part";
-import {
-  buildCitationLookup,
-  type ChatMessage as ChatMessageType,
-} from "@/lib/ai/citations";
+import { buildCitationLookup } from "@/shared/ai/citations";
+import type { ChatMessage as ChatMessageType } from "@/shared/types/chat";
 
 const ROLE_LABELS = {
   user: "你",

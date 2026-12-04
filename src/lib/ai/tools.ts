@@ -2,8 +2,8 @@ import "server-only";
 import { tool } from "ai";
 import { z } from "zod";
 import { requireNotebookAccess } from "@/lib/auth-guard";
-import type { CitationRegistry } from "./citations";
-import { generativeTools } from "./generative-tools";
+import type { CitationRegistry } from "@/shared/ai/citations";
+import { generativeTools } from "@/shared/ai/generative-tools";
 import { retrieveChunksForNotebook } from "./retrieval";
 
 // 系统提示词已移出至客户端安全的 prompts.ts，便于单测断言。

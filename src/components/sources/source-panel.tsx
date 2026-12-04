@@ -8,7 +8,7 @@ import {
 } from "@/app/actions/source-actions";
 import { SourceList } from "@/components/sources/source-list";
 import { SourceUploader } from "@/components/sources/source-uploader";
-import { sourceKeys } from "@/lib/query/keys";
+import { sourceKeys } from "@/shared/query-keys";
 
 export function SourcePanel({ notebookId }: { notebookId: string }) {
   const queryClient = useQueryClient();

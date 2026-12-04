@@ -7,12 +7,12 @@ import {
   type messageRole,
   messages as messagesTable,
 } from "@/db/schema";
-import type { ChatMessage } from "@/lib/ai/citations";
 import {
   type Chat,
   requireChatAccess,
   requireNotebookAccess,
 } from "@/lib/auth-guard";
+import type { ChatMessage } from "@/shared/types/chat";
 
 /**
  * 列出某笔记本下的全部对话，按最近更新倒序。

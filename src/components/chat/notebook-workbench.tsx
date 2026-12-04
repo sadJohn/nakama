@@ -6,7 +6,7 @@ import { ChatList } from "@/components/chat/chat-list";
 import { CitationPreviewPanel } from "@/components/chat/citation-preview-panel";
 import { getCitationsForMessage } from "@/components/chat/citation-utils";
 import { SourcePanel } from "@/components/sources/source-panel";
-import type { ChatMessage } from "@/lib/ai/citations";
+import type { ChatMessage } from "@/shared/types/chat";
 
 type ActiveCitation = { messageId: string; index: number } | null;
 

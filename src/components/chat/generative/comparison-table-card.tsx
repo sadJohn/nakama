@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import type { GenerativePartView } from "@/lib/ai/generative/part-utils";
 import {
   type ComparisonTableInput,
   comparisonTableToMarkdown,
-} from "@/lib/ai/generative-tools";
+} from "@/shared/ai/generative-tools";
+import type { GenerativePartView } from "@/shared/ai/part-utils";
 
 type ComparisonTableCardProps = {
   view: Extract<GenerativePartView, { kind: "comparison" }>;

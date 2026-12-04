@@ -1,5 +1,5 @@
-import type { Citation } from "@/db/schema";
-import type { ChatMessage } from "@/lib/ai/citations";
+import type { ChatMessage } from "@/shared/types/chat";
+import type { Citation } from "@/shared/types/citation";
 
 /**
  * 从 message.parts 的 searchKnowledgeBase 工具输出中提取引用快照。

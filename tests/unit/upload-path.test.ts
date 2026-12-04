@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isUploadPathForNotebook } from "@/lib/sources/upload-path";
+import { isUploadPathForNotebook } from "@/shared/upload-path";
 
 const notebookId = "11111111-1111-4111-8111-111111111111";
 

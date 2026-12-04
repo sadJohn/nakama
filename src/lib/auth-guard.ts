@@ -6,9 +6,9 @@ import { cache } from "react";
 import { getDb } from "@/db";
 import { chats, notebooks } from "@/db/schema";
 import { auth } from "@/lib/auth";
-import { loginPathFor } from "@/lib/auth-redirect";
 import { ownedChatWhere } from "@/lib/chats/queries";
 import { ownedNotebookWhere } from "@/lib/notebooks/queries";
+import { loginPathFor } from "@/shared/auth-redirect";
 
 export type Notebook = typeof notebooks.$inferSelect;
 export type Chat = typeof chats.$inferSelect;

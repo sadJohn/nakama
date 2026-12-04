@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import type { Citation } from "@/db/schema";
+import type { Citation } from "@/shared/types/citation";
 
 type CitationPreviewPanelProps = {
   citations: Citation[];

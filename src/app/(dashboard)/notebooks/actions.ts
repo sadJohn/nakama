@@ -10,7 +10,7 @@ import { ownedNotebookWhere } from "@/lib/notebooks/queries";
 import {
   notebookIdSchema,
   notebookInputSchema,
-} from "@/lib/notebooks/validation";
+} from "@/shared/schemas/notebook";
 
 export type NotebookActionState = {
   error?: string;

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
+import { RAG_SYSTEM_PROMPT } from "@/lib/ai/prompts";
 import {
   comparisonTableInputSchema,
   comparisonTableToMarkdown,
   keyTakeawaysInputSchema,
   keyTakeawaysToMarkdown,
-} from "@/lib/ai/generative-tools";
-import { RAG_SYSTEM_PROMPT } from "@/lib/ai/prompts";
+} from "@/shared/ai/generative-tools";
 
 describe("comparisonTableInputSchema", () => {
   it("接受 2–4 列且每行长度一致的表格", () => {

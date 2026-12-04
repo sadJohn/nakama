@@ -6,11 +6,11 @@ import {
   RateLimitExceededError,
   rateLimitHeaders,
 } from "@/lib/rate-limit";
-import { isUploadPathForNotebook } from "@/lib/sources/upload-path";
 import {
   ALLOWED_UPLOAD_MIME_TYPES,
   MAX_UPLOAD_BYTES,
-} from "@/lib/sources/validation";
+} from "@/shared/schemas/source";
+import { isUploadPathForNotebook } from "@/shared/upload-path";
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "上传失败";

@@ -1,7 +1,7 @@
 /**
  * 知识源相关的共享类型。
  *
- * 这些类型同时被客户端组件和 Server Action 使用，放在独立的 lib 模块里，
+ * 这些类型同时被客户端组件和 Server Action 使用，放在独立的 shared 模块里，
  * 避免 Server Action 反过来 import 带 "use client" 的组件文件。
  */
 

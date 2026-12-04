@@ -4,9 +4,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { retrySource } from "@/app/actions/source-actions";
 import { SourceStatusBadge } from "@/components/sources/source-status-badge";
-import { sourceKeys } from "@/lib/query/keys";
-import type { SourceType } from "@/lib/sources/types";
 import { useSources } from "@/lib/sources/use-sources";
+import { sourceKeys } from "@/shared/query-keys";
+import type { SourceType } from "@/shared/types/source";
 
 const TYPE_LABELS: Record<SourceType, string> = {
   PDF: "PDF",

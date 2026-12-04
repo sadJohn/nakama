@@ -1,4 +1,4 @@
-import type { SourceStatus } from "@/lib/sources/types";
+import type { SourceStatus } from "@/shared/types/source";
 
 const STATUS_LABELS = {
   PENDING: "排队中",

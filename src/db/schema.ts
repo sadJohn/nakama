@@ -10,24 +10,13 @@ import {
   uuid,
   vector,
 } from "drizzle-orm/pg-core";
-import { z } from "zod";
+import type { Citation } from "@/shared/types/citation";
 import { user } from "./auth-schema";
 
 export * from "./auth-schema";
+export type { Citation };
 
 // Phase 1 故意不声明 user 表外键与表间外键（BetterAuth 表在 Phase 2 才生成），届时补约束。
-
-const citationSchema = z.object({
-  index: z.number().int().positive(),
-  chunkId: z.uuid(),
-  sourceId: z.uuid(),
-  sourceTitle: z.string(),
-  chunkIndex: z.number().int().nonnegative(),
-  snippet: z.string(),
-  score: z.number(),
-});
-
-export type Citation = z.infer<typeof citationSchema>;
 
 export const sourceType = pgEnum("source_type", ["PDF", "MD", "URL", "TEXT"]);
 export const sourceStatus = pgEnum("source_status", [

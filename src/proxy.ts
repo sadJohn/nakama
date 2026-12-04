@@ -1,6 +1,6 @@
 import { getSessionCookie } from "better-auth/cookies";
 import { type NextRequest, NextResponse } from "next/server";
-import { resolveAuthRedirect } from "@/lib/auth-redirect";
+import { resolveAuthRedirect } from "@/shared/auth-redirect";
 
 export function proxy(request: NextRequest) {
   const target = resolveAuthRedirect({

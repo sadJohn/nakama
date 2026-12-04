@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeGenerativePart } from "@/lib/ai/generative/part-utils";
+import { normalizeGenerativePart } from "@/shared/ai/part-utils";
 
 const validTable = { title: "T", columns: ["A", "B"], rows: [["1", "2"]] };
 

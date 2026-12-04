@@ -5,8 +5,8 @@ import { DefaultChatTransport } from "ai";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { ChatMessage } from "@/components/chat/chat-message";
 import { describeChatError } from "@/lib/ai/chat-error";
-import type { ChatMessage as ChatMessageType } from "@/lib/ai/citations";
 import { useSources } from "@/lib/sources/use-sources";
+import type { ChatMessage as ChatMessageType } from "@/shared/types/chat";
 
 type ChatClientProps = {
   notebookId: string;

@@ -9,14 +9,15 @@ import {
 } from "ai";
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import type { Citation } from "@/db/schema";
-import { type ChatMessage, CitationRegistry } from "@/lib/ai/citations";
 import { getChatModel } from "@/lib/ai/models";
 import { buildChatTools, RAG_SYSTEM_PROMPT } from "@/lib/ai/tools";
 import { requireChatAccess } from "@/lib/auth-guard";
 import { persistChatMessages } from "@/lib/chats/persistence";
 import { getServerEnv } from "@/lib/env";
 import { enforceRateLimit, rateLimitHeaders } from "@/lib/rate-limit";
+import { CitationRegistry } from "@/shared/ai/citations";
+import type { ChatMessage } from "@/shared/types/chat";
+import type { Citation } from "@/shared/types/citation";
 
 const bodySchema = z.object({
   chatId: z.uuid(),

@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { upload } from "@vercel/blob/client";
 import { useRef, useState } from "react";
 import { createSource } from "@/app/actions/source-actions";
-import { sourceKeys } from "@/lib/query/keys";
+import { sourceKeys } from "@/shared/query-keys";
 
 type UploadFileType = {
   type: "PDF" | "MD";

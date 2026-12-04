@@ -2,8 +2,8 @@
 
 import { ComparisonTableCard } from "@/components/chat/generative/comparison-table-card";
 import { KeyTakeawaysCard } from "@/components/chat/generative/key-takeaways-card";
-import type { ChatMessage } from "@/lib/ai/citations";
-import { normalizeGenerativePart } from "@/lib/ai/generative/part-utils";
+import { normalizeGenerativePart } from "@/shared/ai/part-utils";
+import type { ChatMessage } from "@/shared/types/chat";
 
 type GenerativeUIPartProps = {
   part: ChatMessage["parts"][number];

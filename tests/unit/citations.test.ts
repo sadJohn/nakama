@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   buildCitationLookup,
   CitationRegistry,
-  type CitationSource,
   parseCitationIndices,
-} from "@/lib/ai/citations";
+} from "@/shared/ai/citations";
+import type { CitationSource } from "@/shared/types/chat";
 
 function chunk(overrides: Partial<CitationSource> = {}): CitationSource {
   return {

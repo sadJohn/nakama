@@ -5,7 +5,7 @@ import {
   listNotebooks,
   type NotebookListItem,
 } from "@/app/(dashboard)/notebooks/actions";
-import { notebookKeys } from "@/lib/query/keys";
+import { notebookKeys } from "@/shared/query-keys";
 
 /**
  * 笔记本列表的查询配置（queryKey + queryFn）。

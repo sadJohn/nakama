@@ -3,7 +3,7 @@ import {
   comparisonTableInputSchema,
   type KeyTakeawaysInput,
   keyTakeawaysInputSchema,
-} from "@/lib/ai/generative-tools";
+} from "@/shared/ai/generative-tools";
 
 /**
  * 生成式卡片的视图类型：把静态 `tool-*` part 与被 SDK 归一化后的

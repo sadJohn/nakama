@@ -3,7 +3,7 @@ import {
   createSourceInputSchema,
   defaultSourceTitle,
   MAX_UPLOAD_BYTES,
-} from "@/lib/sources/validation";
+} from "@/shared/schemas/source";
 
 const notebookId = "11111111-1111-4111-8111-111111111111";
 const fileHash = "a".repeat(64);

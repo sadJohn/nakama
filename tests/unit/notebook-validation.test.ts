@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   notebookIdSchema,
   notebookInputSchema,
-} from "@/lib/notebooks/validation";
+} from "@/shared/schemas/notebook";
 
 describe("notebookInputSchema", () => {
   it("标题去空白后入库", () => {

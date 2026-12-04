@@ -3,7 +3,7 @@ import {
   loginPathFor,
   resolveAuthRedirect,
   safeRedirectPath,
-} from "@/lib/auth-redirect";
+} from "@/shared/auth-redirect";
 
 describe("resolveAuthRedirect", () => {
   it.each([

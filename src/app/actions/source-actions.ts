@@ -11,14 +11,14 @@ import { isUniqueViolation } from "@/lib/db/errors";
 import { sha256Hex } from "@/lib/hash";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import { reapStaleSources } from "@/lib/sources/stale";
-import type { SourceListItem } from "@/lib/sources/types";
-import { isUploadPathForNotebook } from "@/lib/sources/upload-path";
 import {
   type CreateSourceInput,
   createSourceInputSchema,
   defaultSourceTitle,
   type SourceActionState,
-} from "@/lib/sources/validation";
+} from "@/shared/schemas/source";
+import type { SourceListItem } from "@/shared/types/source";
+import { isUploadPathForNotebook } from "@/shared/upload-path";
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

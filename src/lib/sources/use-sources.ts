@@ -2,8 +2,8 @@
 
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { listSources } from "@/app/actions/source-actions";
-import { sourceKeys } from "@/lib/query/keys";
-import type { SourceListItem, SourceStatus } from "@/lib/sources/types";
+import { sourceKeys } from "@/shared/query-keys";
+import type { SourceListItem, SourceStatus } from "@/shared/types/source";
 
 /** 仍处于后台处理中的状态：存在时保持轮询。 */
 const ACTIVE_STATUSES: SourceStatus[] = ["PENDING", "PROCESSING"];

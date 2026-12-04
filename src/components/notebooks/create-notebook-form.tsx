@@ -6,7 +6,7 @@ import {
   type NotebookActionState,
 } from "@/app/(dashboard)/notebooks/actions";
 import { Button } from "@/components/ui/button";
-import { notebookKeys } from "@/lib/query/keys";
+import { notebookKeys } from "@/shared/query-keys";
 
 const initialState: NotebookActionState = {};
 

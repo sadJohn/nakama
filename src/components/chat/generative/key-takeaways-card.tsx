@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import type { GenerativePartView } from "@/lib/ai/generative/part-utils";
 import {
   type KeyTakeawaysInput,
   keyTakeawaysToMarkdown,
-} from "@/lib/ai/generative-tools";
+} from "@/shared/ai/generative-tools";
+import type { GenerativePartView } from "@/shared/ai/part-utils";
 
 type KeyTakeawaysCardProps = {
   view: Extract<GenerativePartView, { kind: "takeaways" }>;
