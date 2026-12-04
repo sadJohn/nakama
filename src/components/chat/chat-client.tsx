@@ -4,7 +4,7 @@ import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { ChatMessage } from "@/components/chat/chat-message";
-import { useSources } from "@/lib/sources/use-sources";
+import { useSources } from "@/hooks/use-sources";
 import { describeChatError } from "@/shared/ai/chat-error";
 import type { ChatMessage as ChatMessageType } from "@/shared/types/chat";
 

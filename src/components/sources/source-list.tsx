@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { retrySource } from "@/actions/sources";
 import { SourceStatusBadge } from "@/components/sources/source-status-badge";
-import { useSources } from "@/lib/sources/use-sources";
+import { useSources } from "@/hooks/use-sources";
 import { sourceKeys } from "@/shared/query-keys";
 import type { SourceType } from "@/shared/types/source";
 

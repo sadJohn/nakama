@@ -2,7 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { sourceListQueryOptions } from "@/lib/sources/use-sources";
+import { sourceListQueryOptions } from "@/hooks/use-sources";
 
 /**
  * 笔记本卡片。

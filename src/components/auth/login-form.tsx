@@ -2,8 +2,8 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { authClient } from "@/components/auth/auth-client";
 import { Button } from "@/components/ui/button";
-import { authClient } from "@/lib/auth-client";
 import { safeRedirectPath } from "@/shared/auth-redirect";
 
 export function LoginForm() {

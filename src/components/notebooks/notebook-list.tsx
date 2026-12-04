@@ -1,7 +1,7 @@
 "use client";
 
 import { NotebookCard } from "@/components/notebooks/notebook-card";
-import { useNotebooks } from "@/lib/notebooks/use-notebooks";
+import { useNotebooks } from "@/hooks/use-notebooks";
 
 function NotebookListSkeleton() {
   return (
