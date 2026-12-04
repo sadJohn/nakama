@@ -1,3 +1,5 @@
+import "server-only";
+
 /**
  * 文本提取工具模块
  *
@@ -14,7 +16,6 @@
  *  - "jsdom"：在 Node 服务端模拟 DOM，供 Readability 与自定义 HTML→Markdown 转换使用。
  *  - "unpdf"：纯 JS 实现的 PDF 文本抽取，无需原生依赖，适合 Serverless / 边缘运行时。
  */
-import "server-only";
 import { isProbablyReaderable, Readability } from "@mozilla/readability";
 import { JSDOM } from "jsdom";
 import { extractText } from "unpdf";

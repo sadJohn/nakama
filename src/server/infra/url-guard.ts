@@ -1,3 +1,5 @@
+import "server-only";
+
 /**
  * 出站抓取的安全边界（SSRF 防护）。
  *
@@ -9,7 +11,6 @@
  * 关键不变量：校验过的地址必须就是实际连接的地址。任何在校验之后重新解析域名的
  * 做法（例如让 HTTP 客户端自动跟随重定向）都会破坏这个不变量。
  */
-import "server-only";
 import { lookup } from "node:dns/promises";
 import { BlockList, isIP, type LookupFunction } from "node:net";
 import { Agent, fetch } from "undici";

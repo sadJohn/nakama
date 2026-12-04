@@ -1,3 +1,5 @@
+import "server-only";
+
 /**
  * Embedding（文本向量化）工具
  *
@@ -13,7 +15,6 @@
  *  - embedTexts：对外入口，内部按批调用模型，最终返回与输入顺序一致的向量数组。
  */
 
-import "server-only";
 import { embedMany } from "ai";
 import { getEmbeddingModel } from "@/server/ai/models";
 
