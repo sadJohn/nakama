@@ -1,11 +1,9 @@
 "use client";
 
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import {
-  listNotebooks,
-  type NotebookListItem,
-} from "@/app/(dashboard)/notebooks/actions";
+import { listNotebooks } from "@/actions/notebooks";
 import { notebookKeys } from "@/shared/query-keys";
+import type { NotebookListItem } from "@/shared/types/notebook";
 
 /**
  * 笔记本列表的查询配置（queryKey + queryFn）。

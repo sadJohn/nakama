@@ -1,10 +1,7 @@
 "use client";
 import { useQueryClient } from "@tanstack/react-query";
 import { useActionState } from "react";
-import {
-  createNotebook,
-  type NotebookActionState,
-} from "@/app/(dashboard)/notebooks/actions";
+import { createNotebook, type NotebookActionState } from "@/actions/notebooks";
 import { Button } from "@/components/ui/button";
 import { notebookKeys } from "@/shared/query-keys";
 

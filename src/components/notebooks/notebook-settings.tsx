@@ -5,7 +5,7 @@ import {
   deleteNotebook,
   type NotebookActionState,
   updateNotebook,
-} from "@/app/(dashboard)/notebooks/actions";
+} from "@/actions/notebooks";
 import { Button } from "@/components/ui/button";
 import { notebookKeys } from "@/shared/query-keys";
 

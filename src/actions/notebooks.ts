@@ -1,16 +1,18 @@
 "use server";
-import { desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import type { z } from "zod";
-import { ownedNotebookWhere } from "@/lib/notebooks/queries";
-import { requireNotebookAccess, requireUser } from "@/server/auth/guard";
-import { getDb } from "@/server/db";
-import { notebooks } from "@/server/db/schema";
+import {
+  createNotebookForUser,
+  deleteNotebookForUser,
+  listNotebooksForUser,
+  updateNotebookForUser,
+} from "@/server/services/notebooks";
 import {
   notebookIdSchema,
   notebookInputSchema,
 } from "@/shared/schemas/notebook";
+import type { NotebookListItem } from "@/shared/types/notebook";
 
 export type NotebookActionState = {
   error?: string;
@@ -18,24 +20,9 @@ export type NotebookActionState = {
   success?: boolean;
 };
 
-export type NotebookListItem = {
-  id: string;
-  title: string;
-  description: string | null;
-};
-
 /** 当前用户的笔记本列表，供客户端 React Query 调用。 */
 export async function listNotebooks(): Promise<NotebookListItem[]> {
-  const user = await requireUser();
-  return getDb()
-    .select({
-      id: notebooks.id,
-      title: notebooks.title,
-      description: notebooks.description,
-    })
-    .from(notebooks)
-    .where(eq(notebooks.userId, user.id))
-    .orderBy(desc(notebooks.updatedAt));
+  return listNotebooksForUser();
 }
 
 function parseForm(formData: FormData) {
@@ -71,22 +58,13 @@ export async function createNotebook(
   _prev: NotebookActionState,
   formData: FormData,
 ): Promise<NotebookActionState> {
-  const user = await requireUser();
   const parsed = parseForm(formData);
   if (!parsed.success) {
     return { fieldErrors: fieldErrorsOf(parsed.error), error: "请检查输入" };
   }
 
-  const [row] = await getDb()
-    .insert(notebooks)
-    .values({
-      userId: user.id,
-      title: parsed.data.title,
-      description: parsed.data.description ?? null,
-    })
-    .returning({ id: notebooks.id });
-
-  redirect(`/notebooks/${row.id}`);
+  const { id } = await createNotebookForUser(parsed.data);
+  redirect(`/notebooks/${id}`);
 }
 
 export async function updateNotebook(
@@ -94,21 +72,13 @@ export async function updateNotebook(
   formData: FormData,
 ): Promise<NotebookActionState> {
   const notebookId = parseNotebookId(formData);
-  const notebook = await requireNotebookAccess(notebookId);
 
   const parsed = parseForm(formData);
   if (!parsed.success) {
     return { fieldErrors: fieldErrorsOf(parsed.error), error: "请检查输入" };
   }
 
-  await getDb()
-    .update(notebooks)
-    .set({
-      title: parsed.data.title,
-      description: parsed.data.description ?? null,
-      updatedAt: new Date(),
-    })
-    .where(ownedNotebookWhere(notebookId, notebook.userId));
+  await updateNotebookForUser(notebookId, parsed.data);
 
   revalidatePath(`/notebooks/${notebookId}`);
   return { success: true };
@@ -119,11 +89,8 @@ export async function deleteNotebook(
   formData: FormData,
 ): Promise<NotebookActionState> {
   const notebookId = parseNotebookId(formData);
-  const notebook = await requireNotebookAccess(notebookId);
 
-  await getDb()
-    .delete(notebooks)
-    .where(ownedNotebookWhere(notebookId, notebook.userId));
+  await deleteNotebookForUser(notebookId);
 
   redirect("/notebooks");
 }
