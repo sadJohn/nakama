@@ -1,3 +1,5 @@
+import "server-only";
+
 /**
  * 知识源摄取流水线（Inngest 后台函数）
  *
@@ -20,7 +22,6 @@
 import { generateText, Output } from "ai";
 import { and, eq, gte, lt } from "drizzle-orm";
 import { z } from "zod";
-import { inngest } from "@/inngest/client";
 import { chunkText } from "@/server/ai/chunk";
 import {
   EMBED_BATCH_SIZE,
@@ -39,6 +40,7 @@ import { documentChunks, sources } from "@/server/db/schema";
 import { downloadPrivateBlob } from "@/server/infra/blob";
 import { sha256Hex } from "@/server/infra/hash";
 import { fetchUrl } from "@/server/infra/url-guard";
+import { inngest } from "@/server/inngest/client";
 
 /** 单次 AI 调用上限：模型过载时快速失败，交给 Inngest 重试，避免任务无限挂起。 */
 const AI_CALL_TIMEOUT_MS = 120_000;

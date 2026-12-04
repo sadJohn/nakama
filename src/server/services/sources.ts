@@ -1,6 +1,5 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
-import { inngest } from "@/inngest/client";
 import { requireNotebookAccess, requireUser } from "@/server/auth/guard";
 import {
   findSourceWithNotebook,
@@ -12,6 +11,7 @@ import {
 import { isUniqueViolation } from "@/server/db/errors";
 import { sha256Hex } from "@/server/infra/hash";
 import { enforceRateLimit } from "@/server/infra/rate-limit";
+import { inngest } from "@/server/inngest/client";
 import {
   type CreateSourceInput,
   defaultSourceTitle,
